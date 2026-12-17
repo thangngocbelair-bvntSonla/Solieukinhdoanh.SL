@@ -346,6 +346,12 @@ body.settings-open{overflow:hidden}body.settings-open:before{content:"";position
 #managerIncomePanel.tn-forecast-compact .tn-show-known input {accent-color:#1477b5}
 
 #managerIncomePanel:not(.tn-forecast-compact) .tn-legacy-month {display: contents}
+
+#managerIncomePanel .tn-promotion-controls:has(button:not([hidden])) {display:flex;align-items:stretch;gap:6px}
+#managerIncomePanel .tn-promotion-controls:has(button:not([hidden])) select {min-width:0}
+#managerIncomePanel #tnChangeManagerPromotion {border:1px solid #cbdce8;border-radius:6px;background:#fff;color:#07528a;padding:0 8px;font:inherit;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
+#managerIncomePanel #tnManagerPromotionNote {display:block;color:#526a7c;margin-top:4px;font-size:10px}
+#managerIncomePanel #tnManagerPromotionNote[hidden] {display:none}
 </style></head><body><main class="wrap">
 <header class="top"><div><div class="brand">BẢO VIỆT NHÂN THỌ SƠN LA<br><span>AD NGHĨA</span></div><h1>TRA CỨU KẾT QUẢ KINH DOANH</h1><div class="sub">APM01 · KPI04 · BC02</div></div><div class="top-actions"><div class="badge">● Dữ liệu nội bộ</div><button class="settings-button" id="settingsButton" type="button" aria-expanded="false" aria-controls="uploadsPanel"><span aria-hidden="true">⚙</span> Cài đặt</button></div></header>
 <nav class="main-tabs" aria-label="Các trang báo cáo"><button type="button" class="main-tab active" id="tabOverview" aria-selected="true">Tổng quan kinh doanh</button><button type="button" class="main-tab" id="tabTargets" aria-selected="false">Đăng ký mục tiêu kinh doanh</button><button type="button" class="main-tab" id="tabSaoViet" aria-selected="false">Đường đua Sao Việt</button></nav>
@@ -392,9 +398,10 @@ body.settings-open{overflow:hidden}body.settings-open:before{content:"";position
     <div class="income-forecast-controls">
       <div><label for="managerIncomeLeader">Người quản lý</label><select id="managerIncomeLeader"></select></div>
       <div><label for="managerIncomeDate">Ngày hiệu lực chức vụ đang xét</label><input id="managerIncomeDate" data-manager-value="roleDate" type="date"></div>
-      <div><label for="managerNewPromotion">Thuộc diện Quản lý mới</label><select id="managerNewPromotion" data-manager-value="newPromotion">
+      <div><label for="managerNewPromotion">Thuộc diện Quản lý mới</label><div class="tn-promotion-controls"><select id="managerNewPromotion" data-manager-value="newPromotion">
         <option value="">Chưa xác nhận</option><option value="yes">Có, thăng tiến trong 2025 hoặc 2026</option><option value="no">Không</option>
-      </select></div>
+      </select><button type="button" id="tnChangeManagerPromotion" aria-controls="managerNewPromotion" hidden>Thay đổi</button></div>
+      <small id="tnManagerPromotionNote" role="status" hidden></small></div>
     </div>
     <p class="income-forecast-note" id="managerIncomeTarget"></p>
     <div id="managerIncomeInputs" hidden>
@@ -762,7 +769,7 @@ function norm(s){return String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/
 function directGroup(ban){const n=norm(ban);if(n.includes('phuong hoang hung thinh'))return 'QLTT PHHT';if(n.includes('tay bac khoi nguyen'))return 'QLTT TBKN';if(n==='van phong')return 'QLTT Văn Phòng';const acr=String(ban).match(/[A-Za-zÀ-ỹ0-9]+/g)||[];return 'QLTT '+(acr.map(w=>[...w][0]).join('').toUpperCase()||'KHÁC')}
 function dateISO(v){if(v instanceof Date&&!isNaN(v))return `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;if(typeof v==='number'){const d=XLSX.SSF.parse_date_code(v);if(d)return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`}const z=String(v??'').trim();let m=z.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:[ T].*)?$/);if(m)return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;m=z.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[1]}-${m[2]}-${m[3]}`:''}
 function rowsFromFile(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(Error('Không đọc được file.'));reader.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:'array',cellDates:true});const sheet=wb.Sheets[wb.SheetNames[0]];resolve(XLSX.utils.sheet_to_json(sheet,{header:1,defval:null,raw:true}))}catch(err){reject(err)}};reader.readAsArrayBuffer(file)})}
-async function uploadAPM(file){const rows=await rowsFromFile(file);const headers=rows[1]||[];const ix=Object.fromEntries(headers.map((x,i)=>[String(x??'').trim(),i]));const findIx=(...names)=>{for(const name of names){const target=norm(name);const found=headers.findIndex(h=>norm(h)===target);if(found>=0)return found}return undefined};for(const h of ['Ban','Nhóm','Mã TVV','Tên TVV','Mã nhóm'])if(ix[h]===undefined)throw Error('Không thấy cột '+h+' ở dòng tiêu đề APM01.');const roleIx=findIx('Chức vụ','Chức danh','Vị trí','Vai trò','Role','Position','Title'),groupLeaderIx=findIx('Tên Trưởng Nhóm','Trưởng Nhóm','Tên TN','Group Leader'),banLeaderIx=findIx('Tên Trưởng Ban','Trưởng Ban','Tên TB','Ban Leader'),adNameIx=findIx('Tên AD','Tên ADO','AD Name'),recruiterIx=findIx('Mã người tuyển dụng','Mã TVV tuyển dụng','Mã TVV tuyển','Mã người tuyển','Mã đại lý tuyển dụng','Mã NTD','Recruiter Code'),groupJoinIx=findIx('Ngày gia nhập Nhóm','Ngày vào Nhóm','Ngày hiệu lực vào Nhóm','Ngày chuyển vào Nhóm','Group Join Date'),recruitRightsIx=findIx('Ngày bắt đầu có quyền tuyển dụng','Ngày có quyền tuyển dụng','Ngày hiệu lực quyền tuyển dụng');const out=[];for(const r of rows.slice(2)){const code=String(r[ix['Mã TVV']]??'').trim();if(!code)continue;const ban=String(r[ix['Ban']]??'').trim();let group=String(r[ix['Nhóm']]??'').trim();const gc=String(r[ix['Mã nhóm']]??'').trim();if(!gc||!group)group=directGroup(ban);out.push({ban,group,groupCode:gc,isDirectManagement:!gc,recruiterCode:recruiterIx===undefined?'':String(r[recruiterIx]??'').trim(),groupJoinDate:dateISO(groupJoinIx===undefined?null:r[groupJoinIx]),recruitRightsDate:dateISO(r[recruitRightsIx]),code,name:String(r[ix['Tên TVV']]??'').trim(),status:String(r[ix['Trạng thái TVV']]??'').trim(),ad:String(r[ix['ADO']]??'').trim()||'Chưa phân công AD',role:roleIx===undefined?'':String(r[roleIx]??'').trim(),groupLeaderName:groupLeaderIx===undefined?'':String(r[groupLeaderIx]??'').trim(),banLeaderName:banLeaderIx===undefined?'':String(r[banLeaderIx]??'').trim(),adName:adNameIx===undefined?'':String(r[adNameIx]??'').trim(),startDate:dateISO(ix['Ngày bắt đầu làm việc']===undefined?null:r[ix['Ngày bắt đầu làm việc']]),roleStartDate:dateISO(ix['Ngày hiệu lực chức vụ']===undefined?null:r[ix['Ngày hiệu lực chức vụ']]),leaveDate:dateISO(ix['Ngày nghỉ việc(nếu có)']===undefined?null:r[ix['Ngày nghỉ việc(nếu có)']])})}if(!out.length)throw Error('File APM01 không có dòng TVV hợp lệ.');ROSTER=out;META.roster=out.length;META.apm=file.name;META.tnRecruiterColumn=recruiterIx!==undefined;const codes=new Set(out.map(a=>a.code));SALES=SALES.filter(x=>codes.has(x.agent));BC02=BC02.filter(x=>codes.has(x.agent));META.months=[...new Set([...(META.kpiMonths||[]),...BC02.map(x=>x.date.slice(0,7))])].sort();saveUploadedData();rebuildControls();}
+async function uploadAPM(file){const rows=await rowsFromFile(file);const headers=rows[1]||[];const ix=Object.fromEntries(headers.map((x,i)=>[String(x??'').trim(),i]));const findIx=(...names)=>{for(const name of names){const target=norm(name);const found=headers.findIndex(h=>norm(h)===target);if(found>=0)return found}return undefined};for(const h of ['Ban','Nhóm','Mã TVV','Tên TVV','Mã nhóm'])if(ix[h]===undefined)throw Error('Không thấy cột '+h+' ở dòng tiêu đề APM01.');const roleIx=findIx('Chức vụ TVV','Chức danh TVV','Chức vụ hiện tại','Chức danh hiện tại','Chức vụ','Chức danh','Vị trí','Vai trò','Role','Position','Title'),groupLeaderIx=findIx('Tên Trưởng Nhóm','Họ và tên Trưởng Nhóm','Trưởng Nhóm','Tên TN','Group Leader'),groupLeaderCodeIx=findIx('Mã Trưởng Nhóm','Mã TVV Trưởng Nhóm','Mã TN','Group Leader Code'),groupLeaderRoleDateIx=findIx('Ngày hiệu lực chức vụ Trưởng Nhóm','Ngày bổ nhiệm Trưởng Nhóm','Ngày hiệu lực TN'),roleDateIx=findIx('Ngày hiệu lực chức vụ','Ngày hiệu lực chức danh','Ngày hiệu lực chức vụ TVV','Ngày hiệu lực chức danh TVV'),banLeaderIx=findIx('Tên Trưởng Ban','Trưởng Ban','Tên TB','Ban Leader'),adNameIx=findIx('Tên AD','Tên ADO','AD Name'),recruiterIx=findIx('Mã người tuyển dụng','Mã TVV tuyển dụng','Mã TVV tuyển','Mã người tuyển','Mã đại lý tuyển dụng','Mã NTD','Recruiter Code'),groupJoinIx=findIx('Ngày gia nhập Nhóm','Ngày vào Nhóm','Ngày hiệu lực vào Nhóm','Ngày chuyển vào Nhóm','Group Join Date'),recruitRightsIx=findIx('Ngày bắt đầu có quyền tuyển dụng','Ngày có quyền tuyển dụng','Ngày hiệu lực quyền tuyển dụng');const out=[];for(const r of rows.slice(2)){const code=String(r[ix['Mã TVV']]??'').trim();if(!code)continue;const ban=String(r[ix['Ban']]??'').trim();let group=String(r[ix['Nhóm']]??'').trim();const gc=String(r[ix['Mã nhóm']]??'').trim();if(!gc||!group)group=directGroup(ban);out.push({ban,group,groupCode:gc,isDirectManagement:!gc,recruiterCode:recruiterIx===undefined?'':String(r[recruiterIx]??'').trim(),groupJoinDate:dateISO(groupJoinIx===undefined?null:r[groupJoinIx]),recruitRightsDate:dateISO(r[recruitRightsIx]),code,name:String(r[ix['Tên TVV']]??'').trim(),status:String(r[ix['Trạng thái TVV']]??'').trim(),ad:String(r[ix['ADO']]??'').trim()||'Chưa phân công AD',role:roleIx===undefined?'':String(r[roleIx]??'').trim(),groupLeaderName:String(r[groupLeaderIx]??'').trim(),groupLeaderCode:String(r[groupLeaderCodeIx]??'').trim(),groupLeaderRoleDate:dateISO(r[groupLeaderRoleDateIx]),banLeaderName:banLeaderIx===undefined?'':String(r[banLeaderIx]??'').trim(),adName:adNameIx===undefined?'':String(r[adNameIx]??'').trim(),startDate:dateISO(ix['Ngày bắt đầu làm việc']===undefined?null:r[ix['Ngày bắt đầu làm việc']]),roleStartDate:dateISO(r[roleDateIx]),leaveDate:dateISO(ix['Ngày nghỉ việc(nếu có)']===undefined?null:r[ix['Ngày nghỉ việc(nếu có)']])})}if(!out.length)throw Error('File APM01 không có dòng TVV hợp lệ.');ROSTER=out;META.roster=out.length;META.apm=file.name;META.tnRecruiterColumn=recruiterIx!==undefined;const codes=new Set(out.map(a=>a.code));SALES=SALES.filter(x=>codes.has(x.agent));BC02=BC02.filter(x=>codes.has(x.agent));META.months=[...new Set([...(META.kpiMonths||[]),...BC02.map(x=>x.date.slice(0,7))])].sort();saveUploadedData();rebuildControls();}
 function managerOptionalAmount(raw){
   if(raw==null||String(raw).trim()==='')return null;
   const text=String(raw).trim();
@@ -1050,6 +1057,54 @@ const managerIncome = (() => {
     const recognized = agents.filter(agent => officialRole(agent) === level ||
       (!officialRole(agent) && named.has(norm(agent.name))));
     return {recognized, choices: recognized.length ? recognized : agents.filter(agent => !officialRole(agent))};
+  }
+
+  const tnApmAppointments = new Map(Object.entries({"D1004A1CF1":{"date":"2022-01-01","ban":"Hoa Ban Trắng","group":"Cát Tường"},"D100400492":{"date":"2025-01-01","ban":"Hoa Ban Trắng","group":"Hoa Ban Trắng"},"D100434763":{"date":"2022-12-01","ban":"Hoa Ban Trắng","group":"Hoa Sim"},"D100401048":{"date":"2025-01-01","ban":"Hưng Thịnh","group":"Hưng Thịnh"},"D1004A1CF5":{"date":"2023-08-01","ban":"Hương Tà Xùa","group":"Phúc Thịnh"},"D100409420":{"date":"2019-05-01","ban":"Hương Tà Xùa","group":"Ước Mơ Xanh 1"},"D100426065":{"date":"2025-11-01","ban":"Hướng Dương","group":"Hướng Dương"},"D261144757":{"date":"2026-07-01","ban":"Mai Sơn","group":"Hà An 268"},"D100401066":{"date":"2012-06-01","ban":"Mai Sơn","group":"Thanh Sơn"},"D100404948":{"date":"2017-02-01","ban":"Mai Sơn","group":"Đại Nam"},"D261196900":{"date":"2026-12-01","ban":"Mai Sơn","group":"Đại Việt"},"D100426029":{"date":"2022-04-01","ban":"Mộc Châu","group":"Bảo An"},"D100400359":{"date":"2010-12-01","ban":"Mộc Châu","group":"Sơn Thanh Quý"},"D100407857":{"date":"2012-06-01","ban":"Mộc Châu","group":"Thanh Hương"},"D100400872":{"date":"2000-10-12","ban":"Phù Yên 1","group":"Hoa Ban Đỏ"},"D251241228":{"date":"2026-06-01","ban":"Phượng Hoàng Hưng Thịnh","group":"Kim Phượng"},"D1004A37NE":{"date":"2026-07-01","ban":"Phượng Hoàng Hưng Thịnh","group":"Kim Thịnh Phát"},"D1004A3L89":{"date":"2024-09-01","ban":"Phượng Hoàng Hưng Thịnh","group":"Vạn Lộc"},"D100401288":{"date":"2025-11-01","ban":"Quyết Thắng","group":"Quyết Thắng"},"D100401473":{"date":"2022-04-01","ban":"Quyết Thắng","group":"Thuận Phát"},"D100403602":{"date":"2018-05-01","ban":"Toàn Phát","group":"Hòa Phát 8"},"D261142874":{"date":"2026-07-01","ban":"Toàn Phát","group":"Khát Vọng"},"D251554314":{"date":"2026-04-01","ban":"Tây Bắc Khởi Nguyên","group":"Hoa Ban Tây Bắc"},"D1004A3PV0":{"date":"2024-11-01","ban":"Tây Bắc Khởi Nguyên","group":"Hạnh Phúc"},"D100401844":{"date":"2022-12-01","ban":"Tây Bắc Khởi Nguyên","group":"Lộc Phát"}}));
+
+  function appTnDate(agent) {
+    if (officialRole(agent) === 'TN') return agent.roleStartDate || '';
+    if (officialRole(agent)) return '';
+    // Old saved uploads did not retain the APM01 role column. Reuse only an
+    // appointment that agrees with the agent's existing group and role date.
+    const known = tnApmAppointments.get(agent.code);
+    if (known && norm(known.ban) === norm(agent.ban) && norm(known.group) === norm(agent.group) &&
+        (!agent.roleStartDate || agent.roleStartDate === known.date)) return known.date;
+    return '';
+  }
+
+  function findTeamLeaders(agents, month) {
+    const end = monthEnd(month);
+    const codes = new Set(agents.map(agent => norm(agent.groupLeaderCode)).filter(Boolean));
+    const names = new Set(agents.map(agent => norm(agent.groupLeaderName)).filter(Boolean));
+    const eligible = agents.filter(agent => {
+      const role = officialRole(agent);
+      const dated = appTnDate(agent);
+      return role !== 'TTN' && role !== 'TB' && (!dated || dated <= end);
+    });
+    const matchedCodes = eligible.filter(agent => codes.has(norm(agent.code)));
+    const matchedNames = eligible.filter(agent => names.has(norm(agent.name)));
+    const documented = eligible.filter(agent => officialRole(agent) === 'TN' || Boolean(appTnDate(agent)));
+    const recognized = [...new Set([...matchedCodes, ...matchedNames, ...documented])];
+    const chosen = codes.size ? (codes.size === 1 && matchedCodes.length === 1 ? matchedCodes[0] : null) :
+      names.size ? (names.size === 1 && matchedNames.length === 1 ? matchedNames[0] : null) :
+        documented.length === 1 ? documented[0] : null;
+    const choices = recognized.length ? recognized : eligible.filter(agent => !officialRole(agent));
+    const dates = new Map(choices.map(agent => {
+      const references = new Set(agents.filter(row =>
+        row.groupLeaderCode ? norm(row.groupLeaderCode) === norm(agent.code) : norm(row.groupLeaderName) === norm(agent.name))
+        .map(row => row.groupLeaderRoleDate).filter(date => date && date <= end));
+      const date = references.size === 1 ? [...references][0] : appTnDate(agent) || agent.roleStartDate || '';
+      return [agent.code, date && date <= end ? date : ''];
+    }));
+    return {recognized, choices, chosen, dates};
+  }
+
+  function savedTnForGroup(entity, month, choices) {
+    const prefix = JSON.stringify([entity]).slice(0, -1) + ',';
+    const compatible = Object.entries(storageState).filter(([key, record]) => key.startsWith(prefix) &&
+      key <= JSON.stringify([entity,month]) && choices.some(agent => agent.code === record?.leader));
+    compatible.sort(([a],[b]) => b.localeCompare(a));
+    return compatible[0]?.[1].leader || '';
   }
 
   function groupPrefix(group) {
@@ -1848,6 +1903,67 @@ const managerIncome = (() => {
       policy: handbook, notices: [...notices]};
   }
 
+  const tnPromotionKey = 'business_tn_new_manager_v1';
+  const tnPromotionValues = (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(tnPromotionKey) || '{}');
+      return new Map(Object.entries(saved || {}).filter(([,value]) => ['', 'yes', 'no'].includes(value)));
+    } catch {
+      return new Map();
+    }
+  })();
+  const promotionSelect = byId('managerNewPromotion');
+  const changePromotion = byId('tnChangeManagerPromotion');
+  const promotionNote = byId('tnManagerPromotionNote');
+  let unsavedPromotion = false;
+
+  function tnPromotionValue(leader) {
+    if (tnPromotionValues.has(leader)) return tnPromotionValues.get(leader);
+    const prior = new Set(Object.entries(storageState)
+      .filter(([key, record]) => key.startsWith('["TN||') && record?.leader === leader)
+      .map(([,record]) => record.values?.newPromotion).filter(value => ['yes','no'].includes(value)));
+    if (prior.size === 1) return [...prior][0];
+    const current = context.values.newPromotion;
+    return ['yes','no'].includes(current) ? current : '';
+  }
+
+  function showTnPromotion() {
+    const isTn = context?.level === 'TN';
+    const hasLeader = Boolean(context?.leader);
+    const value = hasLeader ? context.values.newPromotion || '' : '';
+    promotionSelect.value = value;
+    promotionSelect.disabled = isTn && (!hasLeader || Boolean(value));
+    changePromotion.hidden = !isTn || !hasLeader || !value;
+    promotionNote.hidden = changePromotion.hidden;
+    promotionNote.textContent = unsavedPromotion ? 'Đã giữ lựa chọn trong phiên này.' : 'Đã ghi nhớ cho Trưởng Nhóm này.';
+  }
+
+  changePromotion.addEventListener('click', () => {
+    if (context?.level !== 'TN' || !context.leader) return;
+    promotionSelect.disabled = false;
+    changePromotion.hidden = true;
+    promotionNote.hidden = true;
+    promotionSelect.focus();
+  });
+
+  promotionSelect.addEventListener('change', () => {
+    if (context?.level !== 'TN' || !context.leader || promotionSelect.disabled) return;
+    const value = promotionSelect.value;
+    if (!['','yes','no'].includes(value)) return;
+    tnPromotionValues.set(context.leader.code,value);
+    context.values.newPromotion = value;
+    try {
+      const saved = JSON.parse(localStorage.getItem(tnPromotionKey) || '{}') || {};
+      localStorage.setItem(tnPromotionKey, JSON.stringify({...saved, [context.leader.code]: value}));
+      unsavedPromotion = false;
+    } catch {
+      unsavedPromotion = true;
+    }
+    saveSettings();
+    showTnPromotion();
+    render();
+  });
+
   function selectLeader() {
     byId('tnReadout').hidden = true;
     if (!context) return;
@@ -1861,14 +1977,18 @@ const managerIncome = (() => {
     inputIssue = '';
     if (!next) {
       roleDate.value = '';
+      showTnPromotion();
       warning.textContent = context.choices.length ?
-        'Chọn Trưởng ' + (context.level === 'TN' ? 'Nhóm' : 'Ban') + ' để xem dự báo.' :
+        (context.level === 'TN' ? 'APM01 chưa xác định được một Trưởng Nhóm. Chọn người quản lý để hệ thống ghi nhớ cho các tháng sau.' : 'Chọn Trưởng Ban để xem dự báo.') :
         'Chưa xác định người quản lý trong phạm vi. Kiểm tra chức danh và trạng thái APM01.';
       return;
     }
     context.groups = groupsFor(context.level, context.agents, next);
-    roleDate.value = context.values.roleDate ?? (context.recognized.includes(next.code) ? next.roleStartDate || '' : '');
-    byId('managerNewPromotion').value = context.values.newPromotion || '';
+    const appointment = context.level === 'TN' ? context.appointmentDates.get(next.code) :
+      (context.recognized.includes(next.code) ? next.roleStartDate : '');
+    roleDate.value = context.values.roleDate ?? (appointment || '');
+    if (context.level === 'TN') context.values.newPromotion = tnPromotionValue(next.code);
+    showTnPromotion();
     renderInputs();
     render();
   }
@@ -1909,13 +2029,15 @@ const managerIncome = (() => {
       context = null;
       lastDrawing = null;
       ordinary.hidden = results.hidden = true;
-      leaderSelect.disabled = roleDate.disabled = byId('managerNewPromotion').disabled = true;
+      leaderSelect.disabled = roleDate.disabled = promotionSelect.disabled = true;
+      changePromotion.hidden = promotionNote.hidden = true;
       leaderSelect.replaceChildren();
       roleDate.value = '';
       warning.textContent = 'Chính sách quản lý đã nạp áp dụng cho năm 2026.';
       return;
     }
-    leaderSelect.disabled = roleDate.disabled = byId('managerNewPromotion').disabled = false;
+    leaderSelect.disabled = roleDate.disabled = false;
+    if (level !== 'TN') promotionSelect.disabled = false;
 
     // Keep the existing saved objective and period. Forecast inputs are isolated by role, scope and month.
     const storageKey = JSON.stringify([key, month]);
@@ -1931,16 +2053,18 @@ const managerIncome = (() => {
       seen.add(agent.code);
       return true;
     });
-    const people = findLeaders(agents.filter(agent => worksAtEnd(agent, month)), level);
+    const eligible = agents.filter(agent => worksAtEnd(agent, month));
+    const people = level === 'TN' ? findTeamLeaders(eligible, month) : findLeaders(eligible, level);
     const recognized = people.recognized.map(agent => agent.code);
     const candidates = people.choices.sort((a, b) => a.name.localeCompare(b.name, 'vi'));
     const saved = storageState[storageKey];
-    context = {key: storageKey, scope, month, monthNumber, level, agents, choices: candidates, recognized,
+    context = {key: storageKey, scope, month, monthNumber, level, agents, choices: candidates, recognized, appointmentDates: people.dates,
       source: monthlyIndex(sales), roster: ROSTER, sales, leader: null, values: {}};
     leaderSelect.innerHTML = '<option value="">Chọn ' + role + '</option>' + candidates.map(agent =>
       '<option value="' + esc(agent.code) + '">' + esc(agent.name || agent.code) + ' · ' + esc(agent.code) + '</option>').join('');
-    leaderSelect.value = candidates.some(agent => agent.code === saved?.leader) ? saved.leader :
+    const defaultLeader = level === 'TN' ? (people.chosen?.code || savedTnForGroup(key,month,candidates)) :
       recognized.length === 1 ? recognized[0] : '';
+    leaderSelect.value = candidates.some(agent => agent.code === saved?.leader) ? saved.leader : defaultLeader;
     selectLeader();
     if (level === 'TN' && month === '2027-01') {
       byId('managerIncomeGroups').closest('details').hidden = true;
@@ -2053,7 +2177,7 @@ const managerIncome = (() => {
   });
   panel.addEventListener('input', event => {
     const input = event.target;
-    if (!input.dataset.managerValue || !context?.leader) return;
+    if (!input.dataset.managerValue || !context?.leader || (context.level === 'TN' && input === promotionSelect)) return;
     const invalid = !input.validity.valid;
     input.setAttribute('aria-invalid', String(invalid));
     inputIssue = panel.querySelector('input:invalid') ? 'Chỉ tiêu cần là số hợp lệ và nằm trong giới hạn của ô nhập.' : '';
