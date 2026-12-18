@@ -352,6 +352,25 @@ body.settings-open{overflow:hidden}body.settings-open:before{content:"";position
 #managerIncomePanel #tnChangeManagerPromotion {border:1px solid #cbdce8;border-radius:6px;background:#fff;color:#07528a;padding:0 8px;font:inherit;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
 #managerIncomePanel #tnManagerPromotionNote {display:block;color:#526a7c;margin-top:4px;font-size:10px}
 #managerIncomePanel #tnManagerPromotionNote[hidden] {display:none}
+#managerIncomePanel .tn-target-summary {margin:9px 0;color:#285676;font-weight:650;font-size:12px}
+#managerIncomePanel .tn-plan-table-wrap {overflow-x:auto;margin-top:8px}
+#managerIncomePanel .tn-plan-table {width:100%;min-width:520px;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+#managerIncomePanel .tn-plan-table th,
+#managerIncomePanel .tn-plan-table td {padding:8px 10px;text-align:right;border-bottom:1px solid #e3edf3}
+#managerIncomePanel .tn-plan-table th:first-child {text-align:left}
+#managerIncomePanel .tn-plan-table thead,
+#managerIncomePanel .tn-plan-table tfoot {background:#f0f6fa;color:#07528a}
+#managerIncomePanel .tn-plan-table tfoot td {font-weight:750}
+#managerIncomePanel .tn-plan-table th small {display:block;margin-top:3px;font-weight:400;color:#526a7c}
+#managerIncomePanel.tn-forecast-compact #tnMonthlyGoalFields input::placeholder {color:#285676;opacity:1}
+@media (max-width: 680px) {
+  #managerIncomePanel.tn-forecast-compact #tnMonthlyInputs .tn-plan-table {display:table;min-width:520px}
+  #managerIncomePanel.tn-forecast-compact #tnMonthlyInputs .tn-plan-table thead {position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+  #managerIncomePanel.tn-forecast-compact #tnMonthlyInputs .tn-plan-table tbody {display:table-row-group;width:auto}
+  #managerIncomePanel.tn-forecast-compact #tnMonthlyInputs .tn-plan-table tr {display:table-row;width:auto}
+  #managerIncomePanel.tn-forecast-compact #tnMonthlyInputs .tn-plan-table :is(td,tbody th) {display:table-cell;width:auto}
+  #managerIncomePanel.tn-forecast-compact #tnMonthlyInputs .tn-plan-table td::before {content:none}
+}
 </style></head><body><main class="wrap">
 <header class="top"><div><div class="brand">BẢO VIỆT NHÂN THỌ SƠN LA<br><span>AD NGHĨA</span></div><h1>TRA CỨU KẾT QUẢ KINH DOANH</h1><div class="sub">APM01 · KPI04 · BC02</div></div><div class="top-actions"><div class="badge">● Dữ liệu nội bộ</div><button class="settings-button" id="settingsButton" type="button" aria-expanded="false" aria-controls="uploadsPanel"><span aria-hidden="true">⚙</span> Cài đặt</button></div></header>
 <nav class="main-tabs" aria-label="Các trang báo cáo"><button type="button" class="main-tab active" id="tabOverview" aria-selected="true">Tổng quan kinh doanh</button><button type="button" class="main-tab" id="tabTargets" aria-selected="false">Đăng ký mục tiêu kinh doanh</button><button type="button" class="main-tab" id="tabSaoViet" aria-selected="false">Đường đua Sao Việt</button></nav>
@@ -422,6 +441,18 @@ body.settings-open{overflow:hidden}body.settings-open:before{content:"";position
               <div class="tn-quick-fields" id="tnMonthlyGoalFields"></div>
             </section>
           </div>
+          <p class="tn-field-help tn-target-summary" id="tnTargetPlanStatus"></p>
+          <details class="tn-advanced" id="tnTvvPlanDetails">
+            <summary>Mục tiêu từng TVV trong Nhóm</summary>
+            <p class="tn-field-help" id="tnTargetRatioNote"></p>
+            <p class="tn-field-help">Mỗi TVV có IP dự kiến trên 12 triệu đồng được tính 1 lượt HĐC trong tháng.</p>
+            <div class="tn-plan-table-wrap" tabindex="0" role="region" aria-label="Bảng dự kiến theo từng TVV">
+              <table class="tn-plan-table">
+                <thead><tr><th scope="col">TVV</th><th scope="col">AFYP đăng ký</th><th scope="col">FYP ước tính</th><th scope="col">IP ước tính</th><th scope="col">HĐC</th></tr></thead>
+                <tbody id="tnTvvPlanRows"></tbody><tfoot id="tnTvvPlanTotal"></tfoot>
+              </table>
+            </div>
+          </details>
           <p class="tn-monthly-context tn-auto-source" id="tnFycSource" hidden></p>
           <p class="tn-monthly-context" id="tnMonthlyMissing" role="status" hidden></p>
           <details class="tn-advanced" id="tnMonthlyAdvanced">
@@ -1129,13 +1160,16 @@ const managerIncome = (() => {
     return [direct, ...indirect];
   }
 
+  function managerSourceAllowed(row) {
+    return !/(huy.*can nhac|tri hoan|tu choi|yeu cau.*het hieu luc)/.test(norm(row.policyStatus));
+  }
+
   function monthlyIndex(sales) {
     const months = new Map((META.kpiMonths || []).map(month => [month, new Map()]));
     for (const row of sales) {
       const month = row.date.slice(0, 7);
       if (!months.has(month)) months.set(month, new Map());
-      const status = norm(row.policyStatus);
-      if (/(huy.*can nhac|tri hoan|tu choi|yeu cau.*het hieu luc)/.test(status)) continue;
+      if (!managerSourceAllowed(row)) continue;
       const agents = months.get(month);
       if (!agents.has(row.agent)) agents.set(row.agent, {ip: 0, fyp: 0, afyp: 0, fyc: 0, count: 0});
       const bucket = agents.get(row.agent);
@@ -1166,7 +1200,7 @@ const managerIncome = (() => {
     return {
       fyp: total(entries.map(entry => entry.fyp)),
       fyc: total(entries.map(entry => entry.fyc)),
-      hdc: entries.filter(entry => entry.count && entry.ip >= 12 * million).length,
+      hdc: entries.filter(entry => entry.count && (context.level === 'TN' ? entry.ip > 12 * million : entry.ip >= 12 * million)).length,
       activity: entries.filter(entry => entry.count && entry.ip >= 3 * million).length
     };
   }
@@ -1306,6 +1340,83 @@ const managerIncome = (() => {
   const tierOptions = [['0', 'Nhóm không đạt thưởng quý'], ['4', 'Đạt với tỷ lệ 4%'], ['above', 'Đạt với tỷ lệ trên 4%']];
   const periodMetrics = ['fyp', 'fyc', 'activity'];
 
+  function teamMemberInPeriod(agent, month) {
+    return worksDuring(agent, month) && (!agent.groupJoinDate || agent.groupJoinDate <= monthEnd(month));
+  }
+
+  function teamForecastRatios(group, month) {
+    const periods = [3, 2, 1].map(offset => monthKeyOffset(month, -offset));
+    const membersByMonth = new Map(periods.map(period => [period, new Set(group.agents
+      .filter(agent => teamMemberInPeriod(agent, period)).map(agent => agent.code))]));
+    const sums = {afyp: 0, fyp: 0, ip: 0};
+    const matchedMonths = new Set();
+    for (const row of context.sales) {
+      const period = reportMonth(row.date);
+      if (!membersByMonth.get(period)?.has(row.agent) || !(row.afyp > 0) || !managerSourceAllowed(row)) continue;
+      sums.afyp += row.afyp;
+      sums.fyp += Number(row.fyp) || 0;
+      sums.ip += Number(row.ip) || 0;
+      matchedMonths.add(period);
+    }
+    const fycPeriods = periods.map(period => monthStats(group,period)).filter(stats => stats.fyp > 0 && stats.fyc > 0);
+    const historicalFyp = fycPeriods.reduce((sum, stats) => sum + stats.fyp, 0);
+    const historicalFyc = fycPeriods.reduce((sum, stats) => sum + stats.fyc, 0);
+    return {
+      fyp: sums.afyp > 0 && sums.fyp > 0 ? sums.fyp / sums.afyp : null,
+      ip: sums.afyp > 0 && sums.ip > 0 ? sums.ip / sums.afyp : null,
+      fyc: historicalFyp > 0 ? historicalFyc / historicalFyp : null,
+      months: [...matchedMonths].sort()
+    };
+  }
+
+  function teamRegisteredForecast(group, month) {
+    const ratios = context.teamForecastRatios ??= teamForecastRatios(group, month);
+    const scale = (amount, ratio) => amount == null ? null : amount === 0 ? 0 : ratio == null ? null : Math.round(amount * ratio);
+    const members = group.agents.filter(agent => teamMemberInPeriod(agent, month));
+    const rows = members.map(agent => {
+      const key = 'TVV||' + agent.code;
+      const timeline = groupPlanTimeline(REGISTERED_TARGETS[key]);
+      const registered = Boolean(timeline.base) || Object.keys(timeline.changes).some(effective => effective <= month);
+      const afyp = registered ? targetTimelineAt(key, month) : null;
+      const fyp = scale(afyp, ratios.fyp);
+      const ip = scale(afyp, ratios.ip);
+      return {agent, registered, afyp, fyp, ip, hdc: ip == null ? null : (ip > 12 * million ? 1 : 0)};
+    });
+    const planned = rows.filter(row => row.registered);
+    const add = key => planned.length ? total(planned.map(row => row[key])) : null;
+    return {rows, ratios, registered: planned.length, afyp: add('afyp'), fyp: add('fyp'), ip: add('ip'), hdc: add('hdc')};
+  }
+
+  function updateTeamTargetPanel() {
+    const plan = context.teamTargets;
+    const {registered, rows, ratios} = plan;
+    const percent = new Intl.NumberFormat('vi-VN', {style:'percent', maximumFractionDigits:2});
+    const ratioText = value => value == null ? 'chưa đủ dữ liệu' : percent.format(value);
+    const note = registered ? `${fmt(registered)}/${fmt(rows.length)} người đã đăng ký · AFYP ${fmtIncome(plan.afyp)}` :
+      'Chưa có mục tiêu TVV áp dụng cho tháng này.';
+    byId('tnTargetPlanStatus').textContent = note + (registered && registered < rows.length ? '. Dự báo gồm phần đã đăng ký.' : '');
+    const periodNote = ratios.months.length ? `KPI04 của Nhóm · ${ratios.months.map(fmtDateMonth).join(', ')}. ` : '';
+    byId('tnTargetRatioNote').textContent = periodNote + `FYP/AFYP ${ratioText(ratios.fyp)} · IP/AFYP ${ratioText(ratios.ip)}.`;
+    const amount = value => value == null ? '—' : fmtIncome(value);
+    const indicators = row => !row.registered ? '—' : row.hdc == null ? 'Chưa đủ dữ liệu' : fmt(row.hdc);
+    const planRow = row => `<tr><th scope="row">${esc(row.agent.name)}<small>${esc(row.agent.code)}</small></th>
+      <td>${row.registered ? esc(amount(row.afyp)) : 'Chưa đăng ký'}</td><td>${esc(amount(row.fyp))}</td>
+      <td>${esc(amount(row.ip))}</td><td>${indicators(row)}</td></tr>`;
+    byId('tnTvvPlanRows').innerHTML = rows.map(planRow).join('');
+    byId('tnTvvPlanTotal').innerHTML = `<tr><th scope="row">Tổng dự kiến</th><td>${esc(amount(plan.afyp))}</td>
+      <td>${esc(amount(plan.fyp))}</td><td>${esc(amount(plan.ip))}</td><td>${plan.hdc == null ? '—' : fmt(plan.hdc)}</td></tr>`;
+    const prefix = groupPrefix(context.groups[0]);
+    panel.querySelector(`[data-manager-value="${prefix}goal.fyp"]`).placeholder = placeholder(plan.fyp, million);
+    panel.querySelector(`[data-manager-value="${prefix}goal.hdc"]`).placeholder = placeholder(plan.hdc, 1);
+  }
+
+  function tnFycBasis(actual) {
+    if (!context.tnAutomatic) return null;
+    if (actual.fyp > 0 && actual.fyc > 0) return {rate:actual.fyc / actual.fyp, period:'tháng xét'};
+    const rate = context.teamTargets?.ratios.fyc;
+    return rate > 0 ? {rate, period:'các tháng KPI04 trước'} : null;
+  }
+
   function monthValues(group, mode) {
     const prefix = groupPrefix(group);
     const actual = monthStats(group, context.month);
@@ -1316,12 +1427,13 @@ const managerIncome = (() => {
       activity: actual.activity
     };
     if (mode === 'now') return now;
-    const fyp = currency(prefix + 'goal.fyp', now.fyp);
+    const plan = context.level === 'TN' && context.teamTargets?.registered ? context.teamTargets : null;
+    const fyp = currency(prefix + 'goal.fyp', plan ? plan.fyp : now.fyp);
     const changed = fyp !== now.fyp;
     return {
       fyp,
       fyc: currency(prefix + 'goal.fyc', changed ? tnEstimateFyc(actual, fyp) : now.fyc),
-      hdc: quantity(prefix + 'goal.hdc', changed ? null : now.hdc),
+      hdc: quantity(prefix + 'goal.hdc', plan ? plan.hdc : changed ? null : now.hdc),
       activity: changed ? null : now.activity
     };
   }
@@ -1389,7 +1501,7 @@ const managerIncome = (() => {
       const eligiblePeriods = periods.filter(period => !agent.startDate || period >= agent.startDate.slice(0, 7));
       const qualifies = eligiblePeriods.some(period => {
         const row = context.source.get(period)?.get(agent.code);
-        return row?.count > 0 && row.ip >= 12 * million;
+        return row?.count > 0 && row.ip > 12 * million;
       });
       const missingSales = eligiblePeriods.some(period => !context.source.has(period));
       if (!qualifies && !missingSales) continue;
@@ -1431,8 +1543,8 @@ const managerIncome = (() => {
   }
 
   function tnEstimateFyc(actual, fyp) {
-    return context.tnAutomatic && actual.fyp > 0 && actual.fyc > 0 && fyp != null
-      ? Math.round(fyp * actual.fyc / actual.fyp) : null;
+    const basis = tnFycBasis(actual);
+    return basis && fyp != null ? Math.round(fyp * basis.rate) : null;
   }
 
   function tnIncomeBase(mode, key, units) {
@@ -1461,7 +1573,7 @@ const managerIncome = (() => {
     if (actual.fyc != null) notes.push(`FYC hiện tại từ KPI04 sau điều chỉnh ${fmtIncome(actual.fyc)}.`);
     if (derivedFyc != null && !hasTnInput(prefix + 'goal.fyc')) {
       notes.push(goal.fyp === now.fyp ? `FYC phấn đấu dùng mức hiện tại ${fmtIncome(derivedFyc)}.` :
-        `FYC phấn đấu ước tính ${fmtIncome(derivedFyc)} theo tỷ lệ FYC/FYP hiện tại.`);
+        `FYC phấn đấu ước tính ${fmtIncome(derivedFyc)} theo tỷ lệ FYC/FYP ${tnFycBasis(actual)?.period || 'đã ghi nhận'}.`);
     }
     byId('tnFycSource').textContent = notes.join(' ');
     byId('tnFycSource').hidden = !notes.length;
@@ -1860,6 +1972,7 @@ const managerIncome = (() => {
       warning.textContent = 'Ngày hiệu lực chức vụ nằm sau kỳ xét. Chọn lại ngày hoặc kỳ dự báo.';
       return;
     }
+    if (panel.classList.contains('tn-forecast-compact')) context.teamTargets = teamRegisteredForecast(groups[0], month);
     const tenure = policyMonthIndex(date, month);
     const promotionChoice = context.values.newPromotion;
     const promoted = promotionChoice === 'yes' ? (date ? ['2025', '2026'].includes(date.slice(0, 4)) : null) :
@@ -1895,6 +2008,7 @@ const managerIncome = (() => {
       renderTnReadout(rows);
       updateTnCards(rows);
       updateTnInputs();
+      updateTeamTargetPanel();
     }
     results.hidden = false;
     exportButton.disabled = exportBusy || Boolean(inputIssue) || currentTotal == null && estimateTotal == null;
@@ -1984,6 +2098,7 @@ const managerIncome = (() => {
       return;
     }
     context.groups = groupsFor(context.level, context.agents, next);
+    context.teamForecastRatios = null;
     const appointment = context.level === 'TN' ? context.appointmentDates.get(next.code) :
       (context.recognized.includes(next.code) ? next.roleStartDate : '');
     roleDate.value = context.values.roleDate ?? (appointment || '');
