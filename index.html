@@ -363,6 +363,11 @@ body.settings-open{overflow:hidden}body.settings-open:before{content:"";position
 #managerIncomePanel .tn-plan-table tfoot td {font-weight:750}
 #managerIncomePanel .tn-plan-table th small {display:block;margin-top:3px;font-weight:400;color:#526a7c}
 #managerIncomePanel.tn-forecast-compact #tnMonthlyGoalFields input::placeholder {color:#285676;opacity:1}
+#managerIncomePanel .tn-goal-heading {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-bottom:9px}
+#managerIncomePanel.tn-forecast-compact .tn-goal-heading h4 {margin:0}
+#managerIncomePanel .tn-goal-override {display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#285676;cursor:pointer}
+#managerIncomePanel .tn-goal-override input {margin:0;accent-color:#1477b5}
+#managerIncomePanel #tnMonthlyGoalFields {margin-top:8px}
 @media (max-width: 680px) {
   #managerIncomePanel.tn-forecast-compact #tnMonthlyInputs .tn-plan-table {display:table;min-width:520px}
   #managerIncomePanel.tn-forecast-compact #tnMonthlyInputs .tn-plan-table thead {position:static;width:auto;height:auto;overflow:visible;clip-path:none}
@@ -437,8 +442,16 @@ body.settings-open{overflow:hidden}body.settings-open:before{content:"";position
               </dl>
             </section>
             <section class="tn-metric-card tn-warm-card" aria-labelledby="tnGoalTitle">
-              <h4 id="tnGoalTitle">Phấn đấu</h4>
-              <div class="tn-quick-fields" id="tnMonthlyGoalFields"></div>
+              <div class="tn-goal-heading">
+                <h4 id="tnGoalTitle">Phấn đấu</h4>
+                <label class="tn-goal-override"><input type="checkbox" id="tnGoalOverride" aria-controls="tnMonthlyGoalFields"> Hiệu chỉnh</label>
+              </div>
+              <dl class="tn-metric-pair">
+                <div><dt>FYP</dt><dd id="tnMonthlyGoalFyp">—</dd></div>
+                <div><dt>Lượt HĐC</dt><dd id="tnMonthlyGoalHdc">—</dd></div>
+              </dl>
+              <div class="tn-quick-fields" id="tnMonthlyGoalFields" hidden></div>
+              <p class="tn-field-help" id="tnGoalSource">Theo mục tiêu TVV</p>
             </section>
           </div>
           <p class="tn-field-help tn-target-summary" id="tnTargetPlanStatus"></p>
@@ -1427,13 +1440,16 @@ const managerIncome = (() => {
       activity: actual.activity
     };
     if (mode === 'now') return now;
-    const plan = context.level === 'TN' && context.teamTargets?.registered ? context.teamTargets : null;
-    const fyp = currency(prefix + 'goal.fyp', plan ? plan.fyp : now.fyp);
+    const plan = context.teamTargets;
+    const useManual = !plan || tnGoalOverrideEnabled();
+    const defaultFyp = plan ? plan.fyp : now.fyp;
+    const fyp = useManual ? currency(prefix + 'goal.fyp', defaultFyp) : defaultFyp;
     const changed = fyp !== now.fyp;
+    const defaultHdc = plan ? plan.hdc : changed ? null : now.hdc;
     return {
       fyp,
       fyc: currency(prefix + 'goal.fyc', changed ? tnEstimateFyc(actual, fyp) : now.fyc),
-      hdc: quantity(prefix + 'goal.hdc', plan ? plan.hdc : changed ? null : now.hdc),
+      hdc: useManual ? quantity(prefix + 'goal.hdc', defaultHdc) : defaultHdc,
       activity: changed ? null : now.activity
     };
   }
@@ -1651,6 +1667,34 @@ const managerIncome = (() => {
     if (context?.tnAutomatic) updateTnInputs();
   });
 
+  function tnGoalOverrideEnabled() {
+    return context.values.tnGoalOverride === true;
+  }
+
+  function updateTnGoalControls() {
+    const manual = tnGoalOverrideEnabled();
+    const fields = byId('tnMonthlyGoalFields');
+    byId('tnGoalOverride').checked = manual;
+    fields.hidden = !manual;
+    byId('tnGoalSource').textContent = manual ? 'Ô để trống dùng số tự tính từ mục tiêu TVV.' : 'Theo mục tiêu TVV';
+    for (const input of fields.querySelectorAll('input')) {
+      input.disabled = !manual;
+      if (!manual) {
+        input.value = context.values[input.dataset.managerValue] ?? '';
+        input.removeAttribute('aria-invalid');
+      }
+    }
+  }
+
+  byId('tnGoalOverride').addEventListener('change', event => {
+    if (context?.level !== 'TN' || !context.leader || !panel.classList.contains('tn-forecast-compact')) return;
+    context.values.tnGoalOverride = event.currentTarget.checked;
+    updateTnGoalControls();
+    updateManagerInputIssue();
+    saveSettings();
+    render();
+  });
+
   function renderTnMonthlyFields(group) {
     const prefix = groupPrefix(group);
     const actual = monthStats(group, context.month);
@@ -1658,6 +1702,7 @@ const managerIncome = (() => {
       moneyField(prefix + 'goal.fyp', 'FYP (triệu đồng)'),
       field(prefix + 'goal.hdc', 'Lượt HĐC', {integer: true})
     ]);
+    updateTnGoalControls();
     byId('tnMonthlyAdvancedFields').innerHTML = inputsTable([
       pairedInputs('FYC sau điều chỉnh', prefix, key => [
         moneyField(key + 'fyc', 'FYC (triệu đồng)', key.endsWith('now.') ? actual.fyc : null)
@@ -1674,13 +1719,15 @@ const managerIncome = (() => {
     const estimate = monthValues(context.groups[0], 'goal');
     byId('tnMonthlyActualFyp').textContent = printable(actual.fyp);
     byId('tnMonthlyActualHdc').textContent = actual.hdc == null ? 'Chưa có số' : fmt(actual.hdc);
+    byId('tnMonthlyGoalFyp').textContent = printable(estimate.fyp);
+    byId('tnMonthlyGoalHdc').textContent = estimate.hdc == null ? 'Chưa có số' : fmt(estimate.hdc);
     const missing = [];
     if (estimate.fyp == null) missing.push('FYP');
     if (estimate.hdc == null) missing.push('lượt HĐC');
     if (estimate.fyc == null) missing.push('FYC');
     const notice = byId('tnMonthlyMissing');
     notice.hidden = missing.length === 0;
-    notice.textContent = missing.length ? `Bổ sung ${missing.join(', ')} để tính thưởng của kịch bản.` : '';
+    notice.textContent = missing.length ? `Cần ${missing.join(', ')} để tính thưởng Phấn đấu.` : '';
 
     const pairs = [
       ['tnPersonal', rows.find(row => row.label === 'Thu nhập cá nhân')],
@@ -2290,12 +2337,16 @@ const managerIncome = (() => {
     selectLeader();
     saveSettings();
   });
+  function updateManagerInputIssue() {
+    inputIssue = panel.querySelector('input:invalid') ? 'Chỉ tiêu cần là số hợp lệ và nằm trong giới hạn của ô nhập.' : '';
+  }
+
   panel.addEventListener('input', event => {
     const input = event.target;
-    if (!input.dataset.managerValue || !context?.leader || (context.level === 'TN' && input === promotionSelect)) return;
+    if (!input.dataset.managerValue || input.disabled || !context?.leader || (context.level === 'TN' && input === promotionSelect)) return;
     const invalid = !input.validity.valid;
     input.setAttribute('aria-invalid', String(invalid));
-    inputIssue = panel.querySelector('input:invalid') ? 'Chỉ tiêu cần là số hợp lệ và nằm trong giới hạn của ô nhập.' : '';
+    updateManagerInputIssue();
     if (!invalid) {
       context.values[input.dataset.managerValue] = input.value;
       saveSettings();
