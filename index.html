@@ -483,6 +483,42 @@ body.settings-open{overflow:hidden}body.settings-open:before{content:"";position
 .annual-quarter-note {margin:10px 0 0; color:#496780; line-height:1.4; font-size:12px}
 @media(max-width:740px){.annual-reward-filters{grid-template-columns:1fr 1fr}.annual-quarter-metrics{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.annual-reward-filters{grid-template-columns:1fr}.annual-reward-table th:first-child,.annual-reward-table td:first-child{width:125px}}
+.annual-filter-summary {display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px}
+.annual-filter-summary p {margin:0}
+.annual-filter-chips {display:flex; align-items:center; flex-wrap:wrap; gap:5px}
+.annual-filter-chip,.annual-filter-clear,.annual-ip-presets button {
+  padding:4px 8px; border:1px solid #cedfee; border-radius:5px; color:#164b72;
+  background:#edf5fb; font:inherit; font-size:11px; cursor:pointer;
+}
+.annual-filter-chip:hover,.annual-filter-clear:hover,.annual-ip-presets button:hover {background:#dceefb}
+.annual-filter-clear {background:#fff; font-weight:750}
+.annual-column-trigger {
+  display:inline-flex; align-items:center; gap:5px; white-space:normal;
+  padding:3px 4px; border:1px solid transparent; border-radius:5px; background:transparent;
+  color:inherit; font:inherit; font-weight:800; letter-spacing:inherit; text-transform:inherit;
+  cursor:pointer; text-align:inherit;
+}
+.annual-column-trigger:hover,.annual-column-trigger[aria-expanded="true"] {border-color:#bad3e8; background:#fff}
+.annual-column-trigger[data-active="true"] {border-color:#9fc6e2; background:#d9ebfa; color:#075888}
+.annual-column-indicator {flex:none; font-size:11px; color:#36688e}
+.annual-column-trigger:focus-visible,.annual-filter-chip:focus-visible,.annual-filter-clear:focus-visible {
+  outline:2px solid #2478b8; outline-offset:1px;
+}
+.annual-column-dialog {position:fixed; inset:auto; margin:0; width:min(345px,calc(100vw - 20px))}
+.annual-column-dialog::backdrop {background:#102e4626}
+.annual-column-fields {display:grid; gap:11px}
+.annual-column-fields label {display:grid; gap:4px; color:#324f6a; font-size:12px; font-weight:650}
+.annual-column-fields input:not([type=checkbox]),.annual-column-fields select {
+  width:100%; min-width:0; box-sizing:border-box; padding:8px 9px;
+  color:#173b58; background:#fff; border:1px solid #cbddec; border-radius:6px; font:inherit;
+}
+.annual-column-fields .annual-column-choice {
+  display:flex; gap:7px; align-items:center; padding:4px 2px; font-weight:550;
+}
+.annual-column-choice input {accent-color:#136aab}
+.annual-ip-presets {display:flex; flex-wrap:wrap; gap:5px}
+.annual-ip-range {display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.annual-column-dialog .report-dialog-actions {justify-content:space-between}
 </style></head><body><main class="wrap">
 <header class="top"><div><div class="brand">BẢO VIỆT NHÂN THỌ SƠN LA<br><span>AD NGHĨA</span></div><h1>TRA CỨU KẾT QUẢ KINH DOANH</h1><div class="sub">APM01 · KPI04 · BC02</div></div><div class="top-actions"><div class="badge">● Dữ liệu nội bộ</div><button class="settings-button" id="settingsButton" type="button" aria-expanded="false" aria-controls="uploadsPanel"><span aria-hidden="true">⚙</span> Cài đặt</button></div></header>
 <nav class="main-tabs" aria-label="Các trang báo cáo"><button type="button" class="main-tab active" id="tabOverview" aria-selected="true">Tổng quan kinh doanh</button><button type="button" class="main-tab" id="tabTargets" aria-selected="false">Đăng ký mục tiêu kinh doanh</button><button type="button" class="main-tab" id="tabSaoViet" aria-selected="false">Đường đua Sao Việt</button></nav>
@@ -696,6 +732,22 @@ body.settings-open{overflow:hidden}body.settings-open:before{content:"";position
 <section class="section"><div class="section-head"><div><h2 id="mainTitle">Kết quả theo TVV</h2><p id="mainDesc"></p></div><input class="search" id="search" placeholder="Tìm tên / mã TVV"></div><div class="table-wrap" id="mainTable"></div><div class="tvv-monthly"><details id="tvvMonthlyDetails" class="collapse-panel"><summary><strong>Doanh thu TVV theo tháng từ đầu năm</strong><span id="tvvMonthlyCaption"></span><span class="collapse-hint">Mở / Thu gọn</span></summary><div class="tvv-monthly-toolbar"><span>Xuất dữ liệu theo phạm vi đang lọc</span><button type="button" class="staff-export" id="exportTvvMonthly" disabled>Xuất Excel</button></div><div class="table-wrap tvv-monthly-wrap" id="tvvMonthlyTable"></div></details></div><div class="tvv-activity"><details id="tvvActivityDetails" class="collapse-panel"><summary><strong>Lượt TVV hoạt động theo tháng</strong><span id="tvvActivityCaption"></span><span class="collapse-hint">Mở / Thu gọn</span></summary><p class="activity-note">Số lượng TVV có IP trong tháng vượt ngưỡng tương ứng. Tháng xét dùng BC02. Các tháng trước đối chiếu phát hành KPI04 theo tháng thu và giữ số tạm thu chưa đối chiếu được. Bấm vào số lượng để xem danh sách TVV.</p><div class="table-wrap" id="tvvActivityTable"></div><div id="tvvActivityDrilldown" class="staff-drill-panel" hidden></div></details></div><div class="tvv-staff"><details id="tvvStaffDetails" class="collapse-panel"><summary><strong>Chỉ số nhân sự &amp; danh sách TVV</strong><span id="tvvStaffCaption"></span><span class="collapse-hint">Mở / Thu gọn</span></summary><div class="staff-metric-grid" id="tvvStaffCards"></div><div id="tvvStaffDrilldown" class="staff-scope-drilldown" hidden></div><p class="staff-scope-note">TVV hoạt động và TVV PA theo Trạng thái TVV trong file APM01 đang nạp, không phải lịch sử trạng thái theo tháng. TVV 5 tháng chưa có doanh thu chỉ xác định khi đủ dữ liệu cả 5 tháng; doanh thu xét theo IP. Giai đoạn mới tính từ Ngày bắt đầu làm việc trong APM01.</p></details></div></section>
 <section class="section"><div class="section-head"><div><h2 id="periodTitle">Tổng hợp theo kỳ</h2><p>Tháng xét, các quý từ Quý 1 đến quý chứa tháng xét và lũy kế từ đầu năm đến hết tháng xét.</p></div></div><div class="table-wrap period-table" id="periodTable"></div></section>
 <div class="footer" id="source"></div><button type="button" id="exportRewards" hidden aria-hidden="true"></button></main>
+<dialog class="report-dialog annual-column-dialog" id="annualColumnFilter" aria-labelledby="annualColumnFilterTitle">
+  <form id="annualColumnFilterForm">
+    <div class="report-dialog-head">
+      <h3 id="annualColumnFilterTitle"></h3>
+      <button type="button" class="staff-export" id="annualColumnClose">Đóng</button>
+    </div>
+    <div class="report-dialog-body">
+      <div class="annual-column-fields" id="annualColumnFields"></div>
+      <p id="annualColumnIssue" class="report-dialog-error" role="alert" hidden></p>
+    </div>
+    <div class="report-dialog-actions">
+      <button type="button" class="staff-export" id="annualColumnClear">Bỏ lọc cột</button>
+      <button type="submit" class="plan-save">Áp dụng</button>
+    </div>
+  </form>
+</dialog>
 <dialog class="report-dialog annual-quarter-dialog" id="annualRewardDetail" aria-labelledby="annualRewardDetailTitle">
   <form method="dialog">
     <div class="report-dialog-head">
@@ -1638,6 +1690,136 @@ function rewardVisibleAgents(focus){return adScopeRoster().filter(a=>presentAt(a
 const ANNUAL_REWARD_QUARTER_IP = 24000000;
 const ANNUAL_REWARD_YEAR_IP = 50000000;
 
+const ANNUAL_COLUMNS = {
+  search: 'Họ và tên TVV', ip: 'IP năm', quarters: 'Quý đạt', reward: 'Thưởng dự kiến',
+  state: 'Trạng thái', reason: 'Lý do', need: 'Điều kiện còn thiếu'
+};
+const ANNUAL_COLUMN_OPTIONS = {
+  quarters: [0, 1, 2, 3, 4].map(value => [String(value), `${value} quý`]),
+  reward: [0, 1000000, 3000000, 5000000, 10000000].map(value => [String(value), rewardMoney(value)]),
+  state: [['earned', 'Đạt dự kiến'], ['pending', 'Chưa đạt'], ['missing', 'Thiếu dữ liệu']],
+  reason: [
+    ['earned', 'Đủ điều kiện'],
+    ['beforeQ4', 'Chưa đến quý IV'],
+    ['noQ4Ip', 'Chưa phát sinh IP quý IV'],
+    ['unconfirmedQ4', 'Chưa xác nhận IP quý IV'],
+    ['quarterIp', 'Chưa có quý đạt mốc'],
+    ['annualIp', 'IP năm chưa đạt 50 triệu'],
+    ['missingData', 'Thiếu dữ liệu nguồn']
+  ],
+  need: [
+    ['q4Ip', 'Có IP quý IV'],
+    ['quarterIp', 'Đạt mốc IP của quý'],
+    ['annualIp', 'Đạt mốc IP năm khi có 1 quý đạt'],
+    ['missingData', 'Bổ sung báo cáo']
+  ]
+};
+const ANNUAL_IP_PRESETS = [
+  ['zero', '0 đ', '0', '0'],
+  ['below', 'Dưới 50 triệu', '', String(ANNUAL_REWARD_YEAR_IP - 1)],
+  ['atLeast', 'Từ 50 triệu', String(ANNUAL_REWARD_YEAR_IP), '']
+];
+
+function annualShownIp(row) {
+  return row.annualEvaluation.quarters.some(quarter => quarter.available)
+    ? Math.max(0, Math.round(row.actual || 0)) : null;
+}
+
+const ANNUAL_SORT_VALUE = {
+  search: row => row.name,
+  ip: annualShownIp,
+  quarters: row => row.annualEvaluation.qualified,
+  reward: row => row.currentReward
+};
+
+function annualTableHeader() {
+  return `<thead><tr>${Object.entries(ANNUAL_COLUMNS).map(([key, label]) =>
+    `<th scope="col"${key === 'ip' || key === 'reward' ? ' class="annual-money"' : ''}>
+      <button type="button" class="annual-column-trigger" data-annual-column="${key}" aria-haspopup="dialog"
+        aria-expanded="false" aria-label="Lọc ${esc(label)}">${esc(label)} <span class="annual-column-indicator" aria-hidden="true">▾</span></button>
+    </th>`).join('')}</tr></thead>`;
+}
+
+function annualColumnFields(key, selected, order) {
+  let fields;
+  if (key === 'search') {
+    fields = `<label>Tên hoặc mã TVV<input name="query" type="search" value="${esc(selected)}" autocomplete="off"></label>`;
+  } else if (key === 'ip') {
+    const [minimum, maximum] = selected;
+    fields = `<div class="annual-ip-presets">${ANNUAL_IP_PRESETS.map(([id, label]) =>
+      `<button type="button" data-ip-preset="${id}">${label}</button>`).join('')}</div>
+      <div class="annual-ip-range">
+        <label>Từ (đ)<input name="minimum" type="number" step="1" min="0" value="${esc(minimum)}" placeholder="Tất cả"></label>
+        <label>Đến (đ)<input name="maximum" type="number" step="1" min="0" value="${esc(maximum)}" placeholder="Tất cả"></label>
+      </div>`;
+  } else if (key === 'state') {
+    fields = `<label>Trạng thái<select name="state"><option value="">Tất cả trạng thái</option>${
+      ANNUAL_COLUMN_OPTIONS.state.map(([value, label]) =>
+        `<option value="${value}"${selected === value ? ' selected' : ''}>${label}</option>`).join('')}</select></label>`;
+  } else {
+    fields = ANNUAL_COLUMN_OPTIONS[key].map(([value,label]) =>
+      `<label class="annual-column-choice"><input type="checkbox" name="choice" value="${value}"${selected.includes(value) ? ' checked' : ''}> ${label}</label>`).join('');
+  }
+  if (!ANNUAL_SORT_VALUE[key]) return fields;
+  const asc = key === 'search' ? 'A đến Z' : 'Thấp đến cao';
+  const desc = key === 'search' ? 'Z đến A' : 'Cao đến thấp';
+  return fields + `<label>Sắp xếp<select name="order"><option value="">Theo thứ tự mặc định</option>
+    <option value="asc"${order === 'asc' ? ' selected' : ''}>${asc}</option>
+    <option value="desc"${order === 'desc' ? ' selected' : ''}>${desc}</option></select></label>`;
+}
+
+function showAnnualColumnFilter(trigger, selected, order, apply, clear) {
+  const key = trigger.dataset.annualColumn;
+  const dialog = document.querySelector('#annualColumnFilter');
+  const form = document.querySelector('#annualColumnFilterForm');
+  const fields = document.querySelector('#annualColumnFields');
+  const issue = document.querySelector('#annualColumnIssue');
+  document.querySelector('#annualColumnFilterTitle').textContent = 'Lọc ' + ANNUAL_COLUMNS[key];
+  fields.innerHTML = annualColumnFields(key, selected, order);
+  issue.hidden = true;
+  fields.onclick = event => {
+    const button = event.target.closest('[data-ip-preset]');
+    if (!button) return;
+    const [, , minimum, maximum] = ANNUAL_IP_PRESETS.find(preset => preset[0] === button.dataset.ipPreset);
+    form.elements.minimum.value = minimum;
+    form.elements.maximum.value = maximum;
+    issue.hidden = true;
+  };
+  form.onsubmit = event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const range = [data.get('minimum') || '', data.get('maximum') || ''];
+    if (key === 'ip' && range.every(Boolean) && Number(range[0]) > Number(range[1])) {
+      issue.textContent = 'Mức IP từ cần nhỏ hơn hoặc bằng mức IP đến.';
+      issue.hidden = false;
+      form.elements.minimum.focus();
+      return;
+    }
+    const value = key === 'ip' ? range : key === 'search' ? data.get('query').trim()
+      : key === 'state' ? data.get('state') : data.getAll('choice');
+    apply(value, data.get('order') || '');
+    dialog.close();
+  };
+  document.querySelector('#annualColumnClear').onclick = () => { clear(); dialog.close(); };
+  document.querySelector('#annualColumnClose').onclick = () => dialog.close();
+  dialog.addEventListener('close', () => {
+    trigger.setAttribute('aria-expanded', 'false');
+    form.onsubmit = fields.onclick = null;
+    if (trigger.isConnected) trigger.focus({preventScroll:true});
+  }, {once:true});
+  trigger.setAttribute('aria-expanded', 'true');
+  const anchor = trigger.getBoundingClientRect();
+  dialog.style.left = dialog.style.top = '10px';
+  dialog.showModal();
+  const {width,height} = dialog.getBoundingClientRect();
+  const left = Math.max(10, Math.min(anchor.left, innerWidth - width - 10));
+  const top = anchor.bottom + 8 + height <= innerHeight - 10 ? anchor.bottom + 8
+    : Math.max(10, Math.min(anchor.top - height - 8, innerHeight - height - 10));
+  dialog.style.left = `${left}px`;
+  dialog.style.top = `${top}px`;
+  fields.querySelector('input, select')?.focus({preventScroll:true});
+}
+
 function describeAnnualReward(row, year, lastMonth, coverage) {
   const {quarterIps, qualified, q4Ip, q4Active} = row.annualBreakdown;
   const quarters = Array.from({length: 4}, (_, index) => {
@@ -1656,47 +1838,59 @@ function describeAnnualReward(row, year, lastMonth, coverage) {
   const state = !row.available ? 'missing' : row.currentReward > 0 ? 'earned' : 'pending';
   const reason = [];
   const needs = [];
+  const reasonCodes = [], needCodes = [];
   if (state === 'earned') {
+    reasonCodes.push('earned');
     reason.push(`Đủ điều kiện với ${qualified} quý đạt mốc và có IP quý IV.`);
   } else {
     const missing = quarters.flatMap(quarter => quarter.missing);
     if (missing.length) {
+      reasonCodes.push('missingData');
+      needCodes.push('missingData');
       reason.push('Thiếu dữ liệu nguồn.');
       needs.push(`Bổ sung dữ liệu tháng ${monthList(missing)} để xác nhận kết quả.`);
     }
     if (lastMonth < 10) {
+      reasonCodes.push('beforeQ4');
+      needCodes.push('q4Ip');
       reason.push('Chưa đến quý IV.');
       needs.push('Có IP trong quý IV khi đến kỳ xét.');
     } else if (!q4Active) {
       if (quarters[3].missing.length) {
+        reasonCodes.push('unconfirmedQ4');
         reason.push('Chưa xác nhận có IP quý IV.');
       } else {
+        reasonCodes.push('noQ4Ip');
+        needCodes.push('q4Ip');
         reason.push('Chưa phát sinh IP quý IV.');
         needs.push('Có IP quý IV lớn hơn 0 đ.');
       }
     }
     if (row.available && qualified === 0) {
+      reasonCodes.push('quarterIp');
+      needCodes.push('quarterIp');
       reason.push('Chưa có quý đạt mốc IP 24 triệu.');
       const current = quarters[Math.ceil(lastMonth / 3) - 1];
       needs.push(`Quý ${current.number} cần thêm ${rewardMoney(ANNUAL_REWARD_QUARTER_IP - current.ip)} IP để đạt mốc thưởng quý.`);
     }
     if (row.available && qualified <= 1 && row.actual < ANNUAL_REWARD_YEAR_IP) {
-      if (qualified === 1) reason.push('IP năm chưa đạt 50 triệu.');
+      if (qualified === 1) {
+        reasonCodes.push('annualIp');
+        reason.push('IP năm chưa đạt 50 triệu.');
+      }
+      needCodes.push('annualIp');
       needs.push(`Khi xét theo 1 quý đạt, IP năm cần thêm ${rewardMoney(ANNUAL_REWARD_YEAR_IP - row.actual)} để đạt 50 triệu.`);
     }
   }
   return {
-    quarters, qualified, q4Ip, state, reason: reason.join(' '), needs,
+    quarters, qualified, q4Ip, state, reason: reason.join(' '), needs, reasonCodes, needCodes,
     status: {earned: 'Đạt dự kiến', pending: 'Chưa đạt', missing: 'Thiếu dữ liệu'}[state]
   };
 }
 
 function annualRewardHTML(rows) {
-  if (!rows.length) return '<div class="empty">Không có TVV phù hợp với bộ lọc.</div>';
-  return `<table class="annual-reward-table">
-    <thead><tr><th>Họ và tên TVV</th><th class="annual-money">IP năm</th><th>Quý đạt</th>
-      <th class="annual-money">Thưởng dự kiến</th><th>Trạng thái</th><th>Lý do</th><th>Điều kiện còn thiếu</th></tr></thead>
-    <tbody>${rows.map(row => {
+  if (!rows.length) return '<tr><td class="empty" colspan="7">Không có TVV phù hợp với bộ lọc.</td></tr>';
+  return rows.map(row => {
       const detail = row.annualEvaluation;
       const needs = detail.needs.length
         ? `<ul>${detail.needs.map(item => `<li>${esc(item)}</li>`).join('')}</ul>` : '—';
@@ -1709,8 +1903,7 @@ function annualRewardHTML(rows) {
         <td><span class="annual-reward-state ${detail.state}">${detail.status}</span></td>
         <td>${esc(detail.reason)}</td><td>${needs}</td>
       </tr>`;
-    }).join('')}</tbody>
-  </table>`;
+  }).join('');
 }
 
 function openAnnualRewardDetail(row, focus) {
@@ -1772,8 +1965,14 @@ function openAnnualRewardPanel(focus, agents, panel) {
       <label>Trạng thái<select id="annualRewardState"><option value="">Tất cả trạng thái</option>
         <option value="earned">Đạt dự kiến</option><option value="pending">Chưa đạt</option><option value="missing">Thiếu dữ liệu</option></select></label>
     </div>
-    <p class="annual-filter-summary" id="annualRewardMatches" role="status"></p>
-    <div class="table-wrap annual-reward-table-wrap" id="annualRewardRows"></div>
+    <div class="annual-filter-summary">
+      <p id="annualRewardMatches" role="status"></p>
+      <div class="annual-filter-chips" id="annualFilterChips"></div>
+      <button type="button" class="annual-filter-clear" id="annualFilterReset" hidden>Xóa bộ lọc</button>
+    </div>
+    <div class="table-wrap annual-reward-table-wrap" id="annualRewardRows">
+      <table class="annual-reward-table">${annualTableHeader()}<tbody></tbody></table>
+    </div>
   </div>`;
 
   const search = panel.querySelector('#annualRewardSearch');
@@ -1800,16 +1999,109 @@ function openAnnualRewardPanel(focus, agents, panel) {
     fillOptions(group, 'Tất cả Nhóm', rows.filter(row => !ban.value || banOf(row) === ban.value).map(groupOf));
   }
 
+  const body = table.querySelector('tbody');
+  const chips = panel.querySelector('#annualFilterChips');
+  const reset = panel.querySelector('#annualFilterReset');
+  const changes = {search, ban, group, state};
+  const choices = {quarters: [], reward: [], reason: [], need: []};
+  const facets = {
+    quarters: row => [String(row.annualEvaluation.qualified)],
+    reward: row => [String(row.currentReward)],
+    reason: row => row.annualEvaluation.reasonCodes,
+    need: row => row.annualEvaluation.needCodes
+  };
+  const optionLabel = (key, value) => ANNUAL_COLUMN_OPTIONS[key].find(option => option[0] === value)?.[1] || '';
+  let range = ['', ''];
+  let ordering = null;
+
+  function selectedFor(key) {
+    if (changes[key]) return changes[key].value.trim();
+    return key === 'ip' ? range : choices[key];
+  }
+
+  function clearFilter(key) {
+    if (changes[key]) changes[key].value = '';
+    else if (key === 'ip') range = ['', ''];
+    else if (choices[key]) choices[key] = [];
+    if (key === 'ban') refreshGroups();
+    if (key === 'sort') ordering = null;
+    refreshRows();
+  }
+
+  function applyColumn(key, value, order) {
+    if (changes[key]) changes[key].value = value;
+    else if (key === 'ip') range = value;
+    else choices[key] = value;
+    if (order) ordering = {key, order};
+    else if (ordering?.key === key) ordering = null;
+    refreshRows();
+  }
+
+  function ipMatches(row) {
+    const [min, max] = range;
+    if (!min && !max) return true;
+    const ip = annualShownIp(row);
+    return ip !== null && (!min || ip >= Number(min)) && (!max || ip <= Number(max));
+  }
+
+  function sortRows(list) {
+    if (!ordering) return;
+    const value = ANNUAL_SORT_VALUE[ordering.key];
+    const sign = ordering.order === 'asc' ? 1 : -1;
+    list.sort((a,b) => {
+      const left = value(a), right = value(b);
+      if (left === null || right === null) return Number(left === null) - Number(right === null);
+      return sign * (typeof left === 'string' ? left.localeCompare(right, 'vi') : left - right);
+    });
+  }
+
+  function activeFilters() {
+    const filters = [];
+    if (search.value.trim()) filters.push(['search', 'TVV', search.value.trim()]);
+    if (ban.value) filters.push(['ban', 'Ban', ban.value]);
+    if (group.value) filters.push(['group', 'Nhóm', group.value]);
+    if (state.value) filters.push(['state', ANNUAL_COLUMNS.state, optionLabel('state', state.value)]);
+    const [min, max] = range;
+    if (min || max) {
+      const preset = ANNUAL_IP_PRESETS.find(([, , lower, upper]) => min === lower && max === upper);
+      const label = preset?.[1] || [min && 'Từ ' + rewardMoney(Number(min)), max && 'đến ' + rewardMoney(Number(max))]
+        .filter(Boolean).join(' ');
+      filters.push(['ip', ANNUAL_COLUMNS.ip, label]);
+    }
+    for (const [key, list] of Object.entries(choices)) {
+      if (list.length) filters.push([key, ANNUAL_COLUMNS[key], list.map(value => optionLabel(key,value)).join(', ')]);
+    }
+    if (ordering) filters.push(['sort', 'Sắp xếp', ANNUAL_COLUMNS[ordering.key] + (ordering.order === 'asc' ? ' ↑' : ' ↓')]);
+    return filters;
+  }
+
   function refreshRows() {
     const terms = norm(search.value).split(/\s+/).filter(Boolean);
     REWARD_ROWS = rows.filter(row => (!ban.value || banOf(row) === ban.value) &&
       (!group.value || groupOf(row) === group.value) &&
       (!state.value || row.annualEvaluation.state === state.value) &&
-      terms.every(term => searchable.get(row).includes(term)));
-    table.innerHTML = annualRewardHTML(REWARD_ROWS);
+      terms.every(term => searchable.get(row).includes(term)) && ipMatches(row) &&
+      Object.keys(choices).every(key => !choices[key].length ||
+        facets[key](row).some(value => choices[key].includes(value))));
+    sortRows(REWARD_ROWS);
+    body.innerHTML = annualRewardHTML(REWARD_ROWS);
     table.scrollTop = 0;
     exportButton.disabled = !REWARD_ROWS.length;
     matches.textContent = `Đang hiển thị ${fmt(REWARD_ROWS.length)}/${fmt(rows.length)} TVV`;
+    const filters = activeFilters();
+    const active = new Set(filters.map(([key]) => key));
+    chips.innerHTML = filters.map(([key,label,value]) =>
+      `<button type="button" class="annual-filter-chip" data-annual-clear="${key}" aria-label="${esc('Bỏ bộ lọc ' + label + ' ' + value)}">${esc(label)} · ${esc(value)} <span aria-hidden="true">×</span></button>`).join('');
+    reset.hidden = !filters.length;
+    for (const button of table.querySelectorAll('[data-annual-column]')) {
+      const key = button.dataset.annualColumn;
+      const order = ordering?.key === key ? ordering.order : '';
+      button.dataset.active = String(active.has(key) || Boolean(order));
+      button.querySelector('.annual-column-indicator').textContent = order ? (order === 'asc' ? '↑' : '↓') : '▾';
+      const header = button.closest('th');
+      if (order) header.setAttribute('aria-sort', order === 'asc' ? 'ascending' : 'descending');
+      else header.removeAttribute('aria-sort');
+    }
   }
 
   fillOptions(ban, 'Tất cả Ban', rows.map(banOf));
@@ -1819,7 +2111,31 @@ function openAnnualRewardPanel(focus, agents, panel) {
   ban.addEventListener('change', () => { refreshGroups(); refreshRows(); });
   group.addEventListener('change', refreshRows);
   state.addEventListener('change', refreshRows);
+  chips.addEventListener('click', event => {
+    const button = event.target.closest('[data-annual-clear]');
+    if (!button) return;
+    const key = button.dataset.annualClear;
+    clearFilter(key);
+    const destination = changes[key] || table.querySelector(`[data-annual-column="${key}"]`) || search;
+    destination.focus({preventScroll:true});
+  });
+  reset.addEventListener('click', () => {
+    for (const control of Object.values(changes)) control.value = '';
+    for (const key of Object.keys(choices)) choices[key] = [];
+    range = ['', ''];
+    ordering = null;
+    refreshGroups();
+    refreshRows();
+    search.focus({preventScroll:true});
+  });
   table.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-annual-column]');
+    if (trigger) {
+      const key = trigger.dataset.annualColumn;
+      showAnnualColumnFilter(trigger, selectedFor(key), ordering?.key === key ? ordering.order : '',
+        (value, order) => applyColumn(key, value, order), () => clearFilter(key));
+      return;
+    }
     const button = event.target.closest('[data-annual-agent]');
     const row = button && lookup.get(button.dataset.annualAgent);
     if (row) openAnnualRewardDetail(row, focus);
