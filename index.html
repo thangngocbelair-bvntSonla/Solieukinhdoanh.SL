@@ -384,6 +384,7 @@ body.settings-open{overflow:hidden}body.settings-open:before{content:"";position
 .plan-source-amount{display:block;color:#173852;font-weight:650}
 .plan-month-sources .plan-source-amount{margin-top:4px;font-size:clamp(12px,1.3vw,16px);overflow-wrap:anywhere}
 .plan-source-rate{display:block;margin-top:3px;color:#647b91;font-size:10px;font-weight:700}
+.plan-source-month-date{display:block;margin-top:3px;color:#647b91;font-size:10px;font-weight:500}
 .plan-source-rate.good{color:#14845c}
 .plan-source-rate.behind{color:#a46511}
 #planProgress .no-month-data{display:block;line-height:1.5;font-size:10px;margin-top:5px}
@@ -960,35 +961,81 @@ function contractsByNumber(rows) {
   return contracts;
 }
 
-function preserveBC02Months(nextRows) {
-  const archive = {...BC02_HISTORY, ...Object.fromEntries(revenueByMonth(BC02))};
-  const months = revenueByMonth(nextRows);
-  const latest = [...months.keys()].sort().at(-1);
-  const current = [];
-  for (const [month, rows] of months) {
-    // A later report can include only part of an earlier month. Keep receipts
-    // absent from that excerpt and let new rows replace matching receipts.
-    if (month < latest) {
-      const incoming = new Set(rows.map(revenueContractKey).filter(Boolean));
-      current.push(...(archive[month] || []).filter(row => {
-        const key = revenueContractKey(row);
-        return key && !incoming.has(key);
-      }));
-    }
-    delete archive[month];
-    current.push(...rows);
+function bc02FileReportDate(fileName) {
+  const name = String(fileName || '');
+  const iso = name.match(/(?:^|[^0-9])((?:19|20)\d{2})[-_.](\d{1,2})[-_.](\d{1,2})(?!\d)/);
+  const vn = name.match(/(?:^|[^0-9])(\d{1,2})[-_.](\d{1,2})[-_.]((?:19|20)\d{2})(?!\d)/);
+  const en = name.match(/(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)[\s_]*(\d{1,2})[\s,_-]*((?:19|20)\d{2})(?!\d)/i);
+
+  const monthNames = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  const [year, month, day] = iso ? iso.slice(1) : vn ? [vn[3], vn[2], vn[1]]
+    : en ? [en[3], monthNames.indexOf(en[1].slice(0,3).toLowerCase()) + 1, en[2]] : [];
+  if (!year) return '';
+  const isoDate = [year, String(month).padStart(2,'0'), String(day).padStart(2,'0')].join('-');
+  const date = new Date(isoDate + 'T00:00:00Z');
+  return Number.isFinite(date.valueOf()) && date.toISOString().slice(0,10) === isoDate ? isoDate : '';
+}
+
+function latestBC02Receipt(rows) {
+  return rows.reduce((latest, row) => row.date > latest ? row.date : latest, '');
+}
+
+function rememberedBC02MonthReports() {
+  const reports = {};
+  const date = bc02FileReportDate(META.bc02);
+  for (const [month, rows] of Object.entries(BC02_HISTORY)) {
+    reports[month] = {through:latestBC02Receipt(rows)};
   }
-  return {archive, current};
+  for (const [month, rows] of revenueByMonth(BC02)) {
+    reports[month] = {date, through:latestBC02Receipt(rows), fileName:META.bc02};
+  }
+  return {...reports, ...META.bc02MonthReports};
+}
+
+function preserveBC02Months(nextRows, fileName) {
+  const archive = {...BC02_HISTORY, ...Object.fromEntries(revenueByMonth(BC02))};
+  const reports = rememberedBC02MonthReports();
+  const date = bc02FileReportDate(fileName);
+  const uploaded = todayISO();
+  const months = revenueByMonth(nextRows);
+  for (const [month, rows] of months) {
+    delete archive[month];
+    reports[month] = {date, through:latestBC02Receipt(rows), uploaded, fileName};
+  }
+  return {archive, reports, updatedMonths:[...months.keys()].sort()};
+}
+
+function bc02ImportMessage(fileName) {
+  const months = META.bc02UpdatedMonths || [];
+  const kept = Object.keys(META.bc02MonthReports || {}).length - months.length;
+  const updated = months.map(month => {
+    const [year, number] = month.split('-');
+    return Number(number) + '/' + year;
+  }).join(', ');
+  return 'Đã nạp ' + fileName + (updated ? ' · Đã cập nhật tháng ' + updated : '') +
+    (kept > 0 ? ' · Giữ dữ liệu của ' + kept + ' tháng khác.' : '');
+}
+
+function bc02ReportDateMarkup(month) {
+  const report = META.bc02MonthReports?.[month];
+  const date = report?.date || report?.uploaded || report?.through;
+  if (!date) return '';
+  const label = report.date ? 'Báo cáo ngày' : report.uploaded ? 'Đã nạp ngày' : 'Ngày thu cuối';
+  return `<small class="plan-source-month-date" title="${esc(report.fileName || label)}">${label}
+    <time datetime="${esc(date)}">${esc(date.split('-').reverse().join('/'))}</time></small>`;
 }
 
 let revenueIndexes;
 function revenueData() {
   if (revenueIndexes && revenueIndexes.kpiRows === SALES && revenueIndexes.bcRows === BC02 &&
-      revenueIndexes.archive === BC02_HISTORY && revenueIndexes.kpiMonths === META.kpiMonths &&
+      revenueIndexes.archive === BC02_HISTORY && revenueIndexes.roster === ROSTER && revenueIndexes.kpiMonths === META.kpiMonths &&
       revenueIndexes.savedDecisions === CONTRACT_DECISIONS) return revenueIndexes;
 
   const receiptsByMonth = new Map(Object.entries(BC02_HISTORY));
-  for (const [month, rows] of revenueByMonth(BC02)) receiptsByMonth.set(month, rows);
+  const rosterCodes = new Set(ROSTER.map(agent => agent.code));
+  for (const [month, rows] of revenueByMonth(BC02)) {
+    receiptsByMonth.set(month, rows.filter(row => rosterCodes.has(row.agent)));
+  }
   const receiptRows = [...receiptsByMonth.values()].flat();
   const receipts = contractsByNumber(receiptRows);
   const issues = contractsByNumber(SALES);
@@ -1054,7 +1101,7 @@ function revenueData() {
   }
 
   return (revenueIndexes = {
-    kpiRows: SALES, bcRows: BC02, archive: BC02_HISTORY, kpiMonths: META.kpiMonths,
+    kpiRows: SALES, bcRows: BC02, archive: BC02_HISTORY, roster: ROSTER, kpiMonths: META.kpiMonths,
     kpi: revenueByMonth(eligibleSales), reportedIssues, eligibleSales, eligibleReceipts, receiptDates, contractsByMonth,
     savedDecisions: CONTRACT_DECISIONS, decisions, rememberedContracts
   });
@@ -1087,13 +1134,126 @@ function monthRevenueSource(month, focus) {
   return {rows: [...issued, ...unissued], available: bc.available || matched.length > 0,
     partial: issued.some(row => row.provisionalReceipt) || (!bc.available && issued.length > 0)};
 }
-function saveUploadedData(){try{rememberContractDecisions();localStorage.setItem(UPLOADED_DATA_KEY,JSON.stringify({version:1,savedAt:new Date().toISOString(),ROSTER,SALES,BC02,META,BC02_HISTORY,CONTRACT_DECISIONS}));const status=document.querySelector('#storageStatus');if(status)status.textContent='Đã lưu tự động trên trình duyệt này · '+new Date().toLocaleString('vi-VN')}catch(e){const status=document.querySelector('#storageStatus');if(status)status.textContent='Không thể lưu tự động (bộ nhớ trình duyệt có thể đã đầy).';console.warn('Không lưu được dữ liệu dashboard:',e)}}
-function restoreUploadedData(){try{const raw=localStorage.getItem(UPLOADED_DATA_KEY);if(!raw)return false;const d=JSON.parse(raw);if(d?.version!==1||!Array.isArray(d.ROSTER)||!Array.isArray(d.SALES)||!Array.isArray(d.BC02)||!d.META)return false;ROSTER=d.ROSTER;SALES=d.SALES;BC02=d.BC02;META=d.META;BC02_HISTORY=Object.fromEntries(Object.entries(d.BC02_HISTORY||{}).filter(([month,rows])=>/^\d{4}-\d{2}$/.test(month)&&Array.isArray(rows)));CONTRACT_DECISIONS=Object.fromEntries(Object.entries(d.CONTRACT_DECISIONS||{}).filter(([,state])=>state && typeof state.status==='string' && typeof state.date==='string' && ['BC02','KPI04'].includes(state.source)).map(([number,state])=>[number,{...state,excluded:excludesContractStatus(state.status)}]));rememberContractDecisions();const when=d.savedAt?new Date(d.savedAt).toLocaleString('vi-VN'):'';for(const [id,key]of [['apmStatus','apm'],['kpiStatus','kpi'],['bc02Status','bc02']]){const el=document.getElementById(id);if(el&&META[key])el.textContent='Đã khôi phục: '+META[key]+(when?' · lưu '+when:'')}const status=document.querySelector('#storageStatus');if(status)status.textContent='Đã khôi phục dữ liệu đã lưu trên trình duyệt này'+(when?' · '+when:'');return true}catch(e){console.warn('Không khôi phục được dữ liệu dashboard:',e);return false}}
+const REPORT_DB_NAME = 'business_dashboard_reports';
+const REPORT_STORE = 'reports';
+const REPORT_SNAPSHOT_KEY = 'current';
+const REPORT_CHANGED_MESSAGE = 'Một tab khác vừa cập nhật báo cáo. Hãy tải lại trang rồi nạp file.';
+let reportDatabaseStamp = '';
+let reportLocalStamp = '';
+
+async function withReportStore(mode, work) {
+  const database = await new Promise((resolve, reject) => {
+    const request = indexedDB.open(REPORT_DB_NAME, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore(REPORT_STORE);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  try {
+    return await new Promise((resolve, reject) => {
+      const transaction = database.transaction(REPORT_STORE, mode);
+      const request = transaction.objectStore(REPORT_STORE).get(REPORT_SNAPSHOT_KEY);
+      let result;
+      let workError;
+      request.onsuccess = () => {
+        try {
+          result = work(request.result, transaction.objectStore(REPORT_STORE));
+        } catch (error) {
+          workError = error;
+          transaction.abort();
+        }
+      };
+      transaction.oncomplete = () => resolve(result);
+      transaction.onabort = () => reject(workError || transaction.error || Error('Không truy cập được kho báo cáo.'));
+    });
+  } finally {
+    database.close();
+  }
+}
+
+function readLocalReports() {
+  try {
+    return JSON.parse(localStorage.getItem(UPLOADED_DATA_KEY) || 'null');
+  } catch (error) {
+    return null;
+  }
+}
+
+function reportStamp(snapshot) {
+  return snapshot?.revision || snapshot?.savedAt || '';
+}
+
+function validReportSnapshot(snapshot) {
+  return snapshot?.version === 1 && Array.isArray(snapshot.ROSTER) &&
+    Array.isArray(snapshot.SALES) && Array.isArray(snapshot.BC02) && snapshot.META;
+}
+
+async function saveUploadedData() {
+  const status = document.querySelector('#storageStatus');
+  rememberContractDecisions();
+  const savedAt = new Date().toISOString();
+  const revision = globalThis.crypto?.randomUUID?.() || savedAt + ':' + Math.random();
+  const snapshot = {version:1, savedAt, revision,
+    ROSTER, SALES, BC02, META, BC02_HISTORY, CONTRACT_DECISIONS};
+  const localStamp = reportStamp(readLocalReports());
+  if (localStamp !== reportLocalStamp) throw Error(REPORT_CHANGED_MESSAGE);
+  try {
+    await withReportStore('readwrite', (existing, store) => {
+      if (reportStamp(existing) !== reportDatabaseStamp) throw Error(REPORT_CHANGED_MESSAGE);
+      store.put(snapshot, REPORT_SNAPSHOT_KEY);
+    });
+    reportDatabaseStamp = revision;
+  } catch (error) {
+    if (error.message === REPORT_CHANGED_MESSAGE) throw error;
+    try {
+      if ((reportStamp(readLocalReports())) !== reportLocalStamp) throw Error(REPORT_CHANGED_MESSAGE);
+      localStorage.setItem(UPLOADED_DATA_KEY, JSON.stringify(snapshot));
+      reportLocalStamp = revision;
+    } catch (fallbackError) {
+      if (fallbackError.message === REPORT_CHANGED_MESSAGE) throw fallbackError;
+      status.textContent = 'Không thể lưu tự động trên trình duyệt này. Báo cáo mới chỉ có trong phiên đang mở.';
+      console.warn('Không lưu được dữ liệu dashboard:', error, fallbackError);
+      return;
+    }
+  }
+  status.textContent = 'Đã lưu tự động trên trình duyệt này · ' + new Date().toLocaleString('vi-VN');
+}
+
+async function restoreUploadedData() {
+  try {
+    const stored = await withReportStore('readonly', snapshot => snapshot).catch(() => null);
+    const local = readLocalReports();
+    reportDatabaseStamp = reportStamp(stored);
+    reportLocalStamp = reportStamp(local);
+    const d = validReportSnapshot(stored) && (!validReportSnapshot(local) || (stored.savedAt || '') >= (local.savedAt || ''))
+      ? stored : local;
+    if (!validReportSnapshot(d)) return false;
+
+    ({ROSTER, SALES, BC02, META} = d);
+    BC02_HISTORY = Object.fromEntries(Object.entries(d.BC02_HISTORY || {}).filter(([month, rows]) =>
+      /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && Array.isArray(rows)));
+    CONTRACT_DECISIONS = Object.fromEntries(Object.entries(d.CONTRACT_DECISIONS || {}).filter(([, state]) =>
+      state && typeof state.status === 'string' && typeof state.date === 'string' && ['BC02','KPI04'].includes(state.source)
+    ).map(([number, state]) => [number, {...state, excluded:excludesContractStatus(state.status)}]));
+    rememberContractDecisions();
+    const when = d.savedAt ? new Date(d.savedAt).toLocaleString('vi-VN') : '';
+    for (const [id, key] of [['apmStatus','apm'], ['kpiStatus','kpi'], ['bc02Status','bc02']]) {
+      const el = document.getElementById(id);
+      if (el && META[key]) el.textContent = 'Đã khôi phục: ' + META[key] + (when ? ' · lưu ' + when : '');
+    }
+    document.querySelector('#storageStatus').textContent =
+      'Đã khôi phục dữ liệu đã lưu trên trình duyệt này' + (when ? ' · ' + when : '');
+    return true;
+  } catch (error) {
+    console.warn('Không khôi phục được dữ liệu dashboard:', error);
+    return false;
+  }
+}
+
 function norm(s){return String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').trim().toLocaleLowerCase('vi')}
 function directGroup(ban){const n=norm(ban);if(n.includes('phuong hoang hung thinh'))return 'QLTT PHHT';if(n.includes('tay bac khoi nguyen'))return 'QLTT TBKN';if(n==='van phong')return 'QLTT Văn Phòng';const acr=String(ban).match(/[A-Za-zÀ-ỹ0-9]+/g)||[];return 'QLTT '+(acr.map(w=>[...w][0]).join('').toUpperCase()||'KHÁC')}
 function dateISO(v){if(v instanceof Date&&!isNaN(v))return `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;if(typeof v==='number'){const d=XLSX.SSF.parse_date_code(v);if(d)return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`}const z=String(v??'').trim();let m=z.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:[ T].*)?$/);if(m)return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;m=z.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[1]}-${m[2]}-${m[3]}`:''}
 function rowsFromFile(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(Error('Không đọc được file.'));reader.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:'array',cellDates:true});const sheet=wb.Sheets[wb.SheetNames[0]];resolve(XLSX.utils.sheet_to_json(sheet,{header:1,defval:null,raw:true}))}catch(err){reject(err)}};reader.readAsArrayBuffer(file)})}
-function applyAPMReport(rows, fileName){const headers=rows[1]||[];const ix=Object.fromEntries(headers.map((x,i)=>[String(x??'').trim(),i]));const findIx=(...names)=>{for(const name of names){const target=norm(name);const found=headers.findIndex(h=>norm(h)===target);if(found>=0)return found}return undefined};for(const h of ['Ban','Nhóm','Mã TVV','Tên TVV','Mã nhóm'])if(ix[h]===undefined)throw Error('Không thấy cột '+h+' ở dòng tiêu đề APM01.');const roleIx=findIx('Chức vụ TVV','Chức danh TVV','Chức vụ hiện tại','Chức danh hiện tại','Chức vụ','Chức danh','Vị trí','Vai trò','Role','Position','Title'),groupLeaderIx=findIx('Tên Trưởng Nhóm','Họ và tên Trưởng Nhóm','Trưởng Nhóm','Tên TN','Group Leader'),groupLeaderCodeIx=findIx('Mã Trưởng Nhóm','Mã TVV Trưởng Nhóm','Mã TN','Group Leader Code'),groupLeaderRoleDateIx=findIx('Ngày hiệu lực chức vụ Trưởng Nhóm','Ngày bổ nhiệm Trưởng Nhóm','Ngày hiệu lực TN'),roleDateIx=findIx('Ngày hiệu lực chức vụ','Ngày hiệu lực chức danh','Ngày hiệu lực chức vụ TVV','Ngày hiệu lực chức danh TVV'),banLeaderIx=findIx('Tên Trưởng Ban','Trưởng Ban','Tên TB','Ban Leader'),adNameIx=findIx('Tên AD','Tên ADO','AD Name'),recruiterIx=findIx('Mã người tuyển dụng','Mã TVV tuyển dụng','Mã TVV tuyển','Mã người tuyển','Mã đại lý tuyển dụng','Mã NTD','Recruiter Code'),groupJoinIx=findIx('Ngày gia nhập Nhóm','Ngày vào Nhóm','Ngày hiệu lực vào Nhóm','Ngày chuyển vào Nhóm','Group Join Date'),recruitRightsIx=findIx('Ngày bắt đầu có quyền tuyển dụng','Ngày có quyền tuyển dụng','Ngày hiệu lực quyền tuyển dụng');const out=[];for(const r of rows.slice(2)){const code=String(r[ix['Mã TVV']]??'').trim();if(!code)continue;const ban=String(r[ix['Ban']]??'').trim();let group=String(r[ix['Nhóm']]??'').trim();const gc=String(r[ix['Mã nhóm']]??'').trim();if(!gc||!group)group=directGroup(ban);out.push({ban,group,groupCode:gc,isDirectManagement:!gc,recruiterCode:recruiterIx===undefined?'':String(r[recruiterIx]??'').trim(),groupJoinDate:dateISO(groupJoinIx===undefined?null:r[groupJoinIx]),recruitRightsDate:dateISO(r[recruitRightsIx]),code,name:String(r[ix['Tên TVV']]??'').trim(),status:String(r[ix['Trạng thái TVV']]??'').trim(),ad:String(r[ix['ADO']]??'').trim()||'Chưa phân công AD',role:roleIx===undefined?'':String(r[roleIx]??'').trim(),groupLeaderName:String(r[groupLeaderIx]??'').trim(),groupLeaderCode:String(r[groupLeaderCodeIx]??'').trim(),groupLeaderRoleDate:dateISO(r[groupLeaderRoleDateIx]),banLeaderName:banLeaderIx===undefined?'':String(r[banLeaderIx]??'').trim(),adName:adNameIx===undefined?'':String(r[adNameIx]??'').trim(),startDate:dateISO(ix['Ngày bắt đầu làm việc']===undefined?null:r[ix['Ngày bắt đầu làm việc']]),roleStartDate:dateISO(r[roleDateIx]),leaveDate:dateISO(ix['Ngày nghỉ việc(nếu có)']===undefined?null:r[ix['Ngày nghỉ việc(nếu có)']])})}if(!out.length)throw Error('File APM01 không có dòng TVV hợp lệ.');ROSTER=out;META.roster=out.length;META.apm=fileName;META.tnRecruiterColumn=recruiterIx!==undefined;const codes=new Set(out.map(a=>a.code));SALES=SALES.filter(x=>codes.has(x.agent));BC02=BC02.filter(x=>codes.has(x.agent));META.months=[...new Set([...(META.kpiMonths||[]),...BC02.map(x=>x.date.slice(0,7))])].sort();}
+function applyAPMReport(rows, fileName){const headers=rows[1]||[];const ix=Object.fromEntries(headers.map((x,i)=>[String(x??'').trim(),i]));const findIx=(...names)=>{for(const name of names){const target=norm(name);const found=headers.findIndex(h=>norm(h)===target);if(found>=0)return found}return undefined};for(const h of ['Ban','Nhóm','Mã TVV','Tên TVV','Mã nhóm'])if(ix[h]===undefined)throw Error('Không thấy cột '+h+' ở dòng tiêu đề APM01.');const roleIx=findIx('Chức vụ TVV','Chức danh TVV','Chức vụ hiện tại','Chức danh hiện tại','Chức vụ','Chức danh','Vị trí','Vai trò','Role','Position','Title'),groupLeaderIx=findIx('Tên Trưởng Nhóm','Họ và tên Trưởng Nhóm','Trưởng Nhóm','Tên TN','Group Leader'),groupLeaderCodeIx=findIx('Mã Trưởng Nhóm','Mã TVV Trưởng Nhóm','Mã TN','Group Leader Code'),groupLeaderRoleDateIx=findIx('Ngày hiệu lực chức vụ Trưởng Nhóm','Ngày bổ nhiệm Trưởng Nhóm','Ngày hiệu lực TN'),roleDateIx=findIx('Ngày hiệu lực chức vụ','Ngày hiệu lực chức danh','Ngày hiệu lực chức vụ TVV','Ngày hiệu lực chức danh TVV'),banLeaderIx=findIx('Tên Trưởng Ban','Trưởng Ban','Tên TB','Ban Leader'),adNameIx=findIx('Tên AD','Tên ADO','AD Name'),recruiterIx=findIx('Mã người tuyển dụng','Mã TVV tuyển dụng','Mã TVV tuyển','Mã người tuyển','Mã đại lý tuyển dụng','Mã NTD','Recruiter Code'),groupJoinIx=findIx('Ngày gia nhập Nhóm','Ngày vào Nhóm','Ngày hiệu lực vào Nhóm','Ngày chuyển vào Nhóm','Group Join Date'),recruitRightsIx=findIx('Ngày bắt đầu có quyền tuyển dụng','Ngày có quyền tuyển dụng','Ngày hiệu lực quyền tuyển dụng');const out=[];for(const r of rows.slice(2)){const code=String(r[ix['Mã TVV']]??'').trim();if(!code)continue;const ban=String(r[ix['Ban']]??'').trim();let group=String(r[ix['Nhóm']]??'').trim();const gc=String(r[ix['Mã nhóm']]??'').trim();if(!gc||!group)group=directGroup(ban);out.push({ban,group,groupCode:gc,isDirectManagement:!gc,recruiterCode:recruiterIx===undefined?'':String(r[recruiterIx]??'').trim(),groupJoinDate:dateISO(groupJoinIx===undefined?null:r[groupJoinIx]),recruitRightsDate:dateISO(r[recruitRightsIx]),code,name:String(r[ix['Tên TVV']]??'').trim(),status:String(r[ix['Trạng thái TVV']]??'').trim(),ad:String(r[ix['ADO']]??'').trim()||'Chưa phân công AD',role:roleIx===undefined?'':String(r[roleIx]??'').trim(),groupLeaderName:String(r[groupLeaderIx]??'').trim(),groupLeaderCode:String(r[groupLeaderCodeIx]??'').trim(),groupLeaderRoleDate:dateISO(r[groupLeaderRoleDateIx]),banLeaderName:banLeaderIx===undefined?'':String(r[banLeaderIx]??'').trim(),adName:adNameIx===undefined?'':String(r[adNameIx]??'').trim(),startDate:dateISO(ix['Ngày bắt đầu làm việc']===undefined?null:r[ix['Ngày bắt đầu làm việc']]),roleStartDate:dateISO(r[roleDateIx]),leaveDate:dateISO(ix['Ngày nghỉ việc(nếu có)']===undefined?null:r[ix['Ngày nghỉ việc(nếu có)']])})}if(!out.length)throw Error('File APM01 không có dòng TVV hợp lệ.');ROSTER=out;META.roster=out.length;META.apm=fileName;META.tnRecruiterColumn=recruiterIx!==undefined;const codes=new Set(out.map(a=>a.code));SALES=SALES.filter(x=>codes.has(x.agent));META.months=[...new Set([...(META.kpiMonths||[]),...Object.keys(BC02_HISTORY),...BC02.map(x=>x.date.slice(0,7))])].sort();}
 function managerOptionalAmount(raw){
   if(raw==null||String(raw).trim()==='')return null;
   const text=String(raw).trim();
@@ -1115,8 +1275,16 @@ function readContractStatus(row, columns) {
   const policyStatusDate = dateISO(rawDate) || (typeof rawDate === 'string' ? dateISO(rawDate.trim().split(/[T ]/)[0]) : '');
   return {policyStatus, ...(policyStatusDate ? {policyStatusDate} : {})};
 }
-function applyKPIReport(rows, fileName){const head=rows[1]||[],top=rows[0]||[];const find=(name)=>{let i=head.findIndex(x=>norm(x)===norm(name));if(i<0)i=top.findIndex(x=>norm(x)===norm(name));return i};const cols={date:find('Ngày phát hành'),agent:find('Mã TVV hoạt động'),contract:find('Hợp đồng'),ip:find('IP'),fyp:find('FYP'),afyp:find('AFYP')};for(const [k,v]of Object.entries(cols))if(v<0)throw Error('Không tìm thấy cột KPI04: '+k+'.');const optional=(names)=>names.map(find).find(i=>i>=0);const fycIndex=optional(['FYC','FYC thực thu','Hoa hồng năm thứ nhất']),statusColumns=contractStatusColumns(find),effectiveIndex=find('Ngày hiệu lực'),cancellationColumns=['Ngày ra quyết định huỷ','Ngày ra quyết định hủy','Ngày hủy (sau ngày hủy cân nhắc)','Ngày hủy (trước ngày hủy cân nhắc)'].map(find).filter(i=>i>=0),receiptIndex=optional(['Ngày thu','Ngày tạm thu','Ngày thu phí','Ngày thu phí tạm thu','Ngày thu phí đầu tiên','Ngày thu phí lần đầu','Ngày nhận phí tạm thu']);const rosterMap=new Set(ROSTER.map(a=>a.code));let out=[];for(const r of rows.slice(2)){const code=String(r[cols.agent]??'').trim(),date=dateISO(r[cols.date]);if(!code||!date||!rosterMap.has(code))continue;const cancellationDate=cancellationColumns.map(i=>dateISO(r[i])).find(Boolean);out.push({date,agent:code,contract:String(r[cols.contract]??'').trim(),ip:Number(r[cols.ip]??0)||0,fyp:Number(r[cols.fyp]??0)||0,afyp:Number(r[cols.afyp]??0)||0,receiptDate:dateISO(r[receiptIndex]),effectiveDate:dateISO(r[effectiveIndex]),policyFyc:managerOptionalAmount(r[fycIndex]),...readContractStatus(r,statusColumns),...(cancellationDate?{policyStatus:'Đã hủy',policyStatusDate:cancellationDate}:{})})}if(!out.length)throw Error('Không có dòng KPI04 hợp lệ ghép được với danh sách APM01 hiện tại.');SALES=out;const months=[...new Set(out.map(x=>x.date.slice(0,7)))].sort();META.kpiMonths=months;META.months=[...new Set([...months,...BC02.map(x=>x.date.slice(0,7))])].sort();META.records=out.length;META.minDate=out.map(x=>x.date).sort()[0];META.maxDate=out.map(x=>x.date).sort().at(-1);META.kpi=fileName;}
-function applyBC02Report(rows, fileName){const head=rows[1]||[],top=rows[0]||[];const find=(name)=>{let i=head.findIndex(x=>norm(x)===norm(name));if(i<0)i=top.findIndex(x=>norm(x)===norm(name));return i};const cols={date:['NGÀY THU','Ngày tạm thu','Ngày thu phí tạm thu','Ngày thu phí'].map(find).find(i=>i>=0)??-1,agent:find('MÃ ĐẠI LÝ'),contract:find('SỐ HỢP ĐỒNG'),ip:find('IP'),afyp:find('AFYP')};for(const [k,v]of Object.entries(cols))if(v<0)throw Error('Không tìm thấy cột BC02: '+k+'.');const statusColumns=contractStatusColumns(find),issueCol=find('Ngày phát hành');const codes=new Set(ROSTER.map(a=>a.code));const out=[];for(const r of rows.slice(2)){const code=String(r[cols.agent]??'').trim(),date=dateISO(r[cols.date]);if(!code||!date||!codes.has(code))continue;const ip=Number(r[cols.ip]??0)||0;out.push({date,agent:code,contract:String(r[cols.contract]??'').trim(),ip,fyp:ip,afyp:Number(r[cols.afyp]??0)||0,source:'BC02',bcIssueDate:dateISO(r[issueCol]),...readContractStatus(r,statusColumns)})}if(!out.length)throw Error('Không có dòng BC02 hợp lệ ghép được với danh sách APM01 hiện tại.');const saved=preserveBC02Months(out);BC02_HISTORY=saved.archive;BC02=saved.current;META.bc02=fileName;META.bc02Records=out.length;}
+function applyKPIReport(rows, fileName){const head=rows[1]||[],top=rows[0]||[];const find=(name)=>{let i=head.findIndex(x=>norm(x)===norm(name));if(i<0)i=top.findIndex(x=>norm(x)===norm(name));return i};const cols={date:find('Ngày phát hành'),agent:find('Mã TVV hoạt động'),contract:find('Hợp đồng'),ip:find('IP'),fyp:find('FYP'),afyp:find('AFYP')};for(const [k,v]of Object.entries(cols))if(v<0)throw Error('Không tìm thấy cột KPI04: '+k+'.');const optional=(names)=>names.map(find).find(i=>i>=0);const fycIndex=optional(['FYC','FYC thực thu','Hoa hồng năm thứ nhất']),statusColumns=contractStatusColumns(find),effectiveIndex=find('Ngày hiệu lực'),cancellationColumns=['Ngày ra quyết định huỷ','Ngày ra quyết định hủy','Ngày hủy (sau ngày hủy cân nhắc)','Ngày hủy (trước ngày hủy cân nhắc)'].map(find).filter(i=>i>=0),receiptIndex=optional(['Ngày thu','Ngày tạm thu','Ngày thu phí','Ngày thu phí tạm thu','Ngày thu phí đầu tiên','Ngày thu phí lần đầu','Ngày nhận phí tạm thu']);const rosterMap=new Set(ROSTER.map(a=>a.code));let out=[];for(const r of rows.slice(2)){const code=String(r[cols.agent]??'').trim(),date=dateISO(r[cols.date]);if(!code||!date||!rosterMap.has(code))continue;const cancellationDate=cancellationColumns.map(i=>dateISO(r[i])).find(Boolean);out.push({date,agent:code,contract:String(r[cols.contract]??'').trim(),ip:Number(r[cols.ip]??0)||0,fyp:Number(r[cols.fyp]??0)||0,afyp:Number(r[cols.afyp]??0)||0,receiptDate:dateISO(r[receiptIndex]),effectiveDate:dateISO(r[effectiveIndex]),policyFyc:managerOptionalAmount(r[fycIndex]),...readContractStatus(r,statusColumns),...(cancellationDate?{policyStatus:'Đã hủy',policyStatusDate:cancellationDate}:{})})}if(!out.length)throw Error('Không có dòng KPI04 hợp lệ ghép được với danh sách APM01 hiện tại.');SALES=out;const months=[...new Set(out.map(x=>x.date.slice(0,7)))].sort();META.kpiMonths=months;META.months=[...new Set([...months,...Object.keys(BC02_HISTORY),...BC02.map(x=>x.date.slice(0,7))])].sort();META.records=out.length;META.minDate=out.map(x=>x.date).sort()[0];META.maxDate=out.map(x=>x.date).sort().at(-1);META.kpi=fileName;}
+function applyBC02Report(rows, fileName){const head=rows[1]||[],top=rows[0]||[];const find=(name)=>{let i=head.findIndex(x=>norm(x)===norm(name));if(i<0)i=top.findIndex(x=>norm(x)===norm(name));return i};const cols={date:['NGÀY THU','Ngày tạm thu','Ngày thu phí tạm thu','Ngày thu phí'].map(find).find(i=>i>=0)??-1,agent:find('MÃ ĐẠI LÝ'),contract:find('SỐ HỢP ĐỒNG'),ip:find('IP'),afyp:find('AFYP')};for(const [k,v]of Object.entries(cols))if(v<0)throw Error('Không tìm thấy cột BC02: '+k+'.');const statusColumns=contractStatusColumns(find),issueCol=find('Ngày phát hành');const codes=new Set(ROSTER.map(a=>a.code));const out=[];for(const r of rows.slice(2)){const code=String(r[cols.agent]??'').trim(),date=dateISO(r[cols.date]);if(!code||!date||!codes.has(code))continue;const ip=Number(r[cols.ip]??0)||0;out.push({date,agent:code,contract:String(r[cols.contract]??'').trim(),ip,fyp:ip,afyp:Number(r[cols.afyp]??0)||0,source:'BC02',bcIssueDate:dateISO(r[issueCol]),...readContractStatus(r,statusColumns)})}if(!out.length)throw Error('Không có dòng BC02 hợp lệ ghép được với danh sách APM01 hiện tại.');const saved = preserveBC02Months(out, fileName);
+  BC02_HISTORY = saved.archive;
+  BC02 = out;
+  META.bc02 = fileName;
+  META.bc02Records = out.length;
+  META.bc02MonthReports = saved.reports;
+  META.bc02UpdatedMonths = saved.updatedMonths;
+  META.months = [...new Set([...(META.kpiMonths || []), ...Object.keys(saved.reports)])].sort();
+}
 function rebuildControls(){const oldBan=banSel.value,oldGroup=groupSel.value,oldAgent=tvvSel.value,oldPeriod=periodSel.value,oldPlanYear=Number(planYearSel.value);populateADSelector(true);populatePlanADSelector(true);const scoped=adScopeRoster();const bans=[...new Set(scoped.map(a=>a.ban))].sort((a,b)=>a.localeCompare(b,'vi'));banSel.innerHTML='<option value="">Chọn Ban</option>'+bans.map(b=>`<option value=\"${esc(b)}\">${esc(b)}</option>`).join('');const periodOptions=selectablePeriodMonths(),liveMonth=currentMonthKey();periodSel.innerHTML=periodOptions.map(m=>`<option value="${m}">${fmtDateMonth(m)}</option>`).join('');if(periodOptions.includes(oldPeriod))periodSel.value=oldPeriod;else if(periodOptions.includes(liveMonth))periodSel.value=liveMonth;else if(periodOptions.length)periodSel.value=periodOptions[periodOptions.length-1];const focusYear=periodSel.value?Number(periodSel.value.slice(0,4)):oldPlanYear;if(focusYear&&(!oldPlanYear||(lastPlanFocusYear!==null&&oldPlanYear===lastPlanFocusYear)))planYearSel.value=String(focusYear);else if(oldPlanYear)planYearSel.value=String(oldPlanYear);if(focusYear)lastPlanFocusYear=focusYear;banSel.value=bans.includes(oldBan)?oldBan:'';groups(false);if([...groupSel.options].some(o=>o.value===oldGroup))groupSel.value=oldGroup;agents(false);if([...tvvSel.options].some(o=>o.value===oldAgent))tvvSel.value=oldAgent;renderPlanInputs();render();if(!document.querySelector('#saoVietPage').hidden)refreshSaoViet()}
 const reportUploads = [
   { code: 'APM01', input: document.querySelector('#apmFile'), status: document.querySelector('#apmStatus'), apply: applyAPMReport },
@@ -1157,12 +1325,12 @@ async function importReports(reports) {
           throw Error(report.code + ' · ' + file.name + ' · ' + error.message);
         }
       });
+      await saveUploadedData();
     } catch (error) {
       ({ROSTER, SALES, BC02, META, BC02_HISTORY, CONTRACT_DECISIONS} = previous);
       throw error;
     }
 
-    saveUploadedData();
     rebuildControls();
   } finally {
     reportInputControls.forEach(control => { control.disabled = false; });
@@ -1200,7 +1368,7 @@ reportFolderInput.addEventListener('change', async () => {
     setReportStatus(reportFolderStatus, 'Đang đọc APM01, KPI04 và BC02…');
     await importReports(reports);
     for (const {report, file} of reports) {
-      setReportStatus(report.status, 'Đã nạp ' + file.name);
+      setReportStatus(report.status, report.code === 'BC02' ? bc02ImportMessage(file.name) : 'Đã nạp ' + file.name);
       report.input.value = '';
     }
     setReportStatus(reportFolderStatus, 'Đã nạp APM01, KPI04 và BC02.');
@@ -1217,7 +1385,8 @@ for (const [index, report] of reportUploads.entries()) {
     setReportStatus(report.status, 'Đang đọc ' + file.name + '…');
     try {
       await importReports([{report, file}]);
-      setReportStatus(report.status, 'Đã nạp ' + file.name);
+      setReportStatus(report.status, report.code === 'BC02' ? bc02ImportMessage(file.name) : 'Đã nạp ' + file.name);
+      report.input.value = '';
       if (index < 2) {
         const other = reportUploads[1 - index];
         other.status.textContent = 'Đang dùng ' + other.code + ' hiện tại.';
@@ -1302,6 +1471,7 @@ function renderPlanProgress(reportAd,month,year,agents,ytdMetrics) {
     <div class="plan-month-sources">${inputs.map(item => `<div data-plan-source="${item.key}">
       <div class="plan-progress-detail">${item.label} <span>· ${item.file}</span></div>
       ${monthlySourceCell(item,true)}
+      ${item.key === 'receipt' ? bc02ReportDateMarkup(month) : ''}
     </div>`).join('')}</div>
     <div class="plan-progress-detail">Kế hoạch tháng ${fmt(monthPlan)} đ</div>
   </div><div class="plan-progress-card plan-ytd">
@@ -1434,7 +1604,8 @@ function renderAdGrowthChart(agents,focus,label) {
     <tbody>${rows.map(row => `<tr data-plan-month="${row.key}">
       <th scope="row">${row.label}</th>
       <td>${row.plan > 0 ? `${fmt(row.plan)} đ` : '—'}</td>
-      ${row.sources.map(item => `<td data-plan-source="${item.key}">${monthlySourceCell(item,planMatches)}</td>`).join('')}
+      ${row.sources.map(item => `<td data-plan-source="${item.key}">${monthlySourceCell(item,planMatches)}
+        ${item.key === 'receipt' ? bc02ReportDateMarkup(row.key) : ''}</td>`).join('')}
       <td>${row.available ? `${fmt(row.ytd)} đ${row.ytdMissing?'*':''}` : '<span class="no-month-data">Thiếu dữ liệu tháng này</span>'}</td>
       <td class="${row.annualState}">${yearStatus(row)}</td>
     </tr>`).join('')}</tbody>
@@ -4317,9 +4488,19 @@ function initSaoVietPersonDetail() {
 function initSaoViet(){const period=document.querySelector('#svPeriod');initSaoVietPersonDetail();document.querySelector('#svRace').addEventListener('change',()=>{svPopulateScopes();svRender()});document.querySelector('#svAd').addEventListener('change',svRender);document.querySelector('#svScope').addEventListener('change',svRender);period.addEventListener('change',svRender);refreshSaoViet()}
 function setMainTab(tab){const targets=tab==='targets',sao=tab==='saoviet';document.querySelector('#overviewPage')?.classList.toggle('main-content-hidden',targets||sao);document.querySelector('#targetPage').hidden=!targets;document.querySelector('#saoVietPage').hidden=!sao;document.querySelector('#tabOverview').classList.toggle('active',!targets&&!sao);document.querySelector('#tabTargets').classList.toggle('active',targets);document.querySelector('#tabSaoViet').classList.toggle('active',sao);document.querySelector('#tabOverview').setAttribute('aria-selected',String(!targets&&!sao));document.querySelector('#tabTargets').setAttribute('aria-selected',String(targets));document.querySelector('#tabSaoViet').setAttribute('aria-selected',String(sao));if(targets)refreshTargetRegistration();if(sao)refreshSaoViet();if(!uploadsPanel.hidden)setSettingsOpen(false)}
 document.querySelector('#tabOverview').addEventListener('click',()=>setMainTab('overview'));document.querySelector('#tabTargets').addEventListener('click',()=>setMainTab('targets'));document.querySelector('#tabSaoViet').addEventListener('click',()=>setMainTab('saoviet'));
-restoreUploadedData();
-rebuildControls();
-initTargetRegistration();initSaoViet();
+async function initializeDashboard() {
+  reportInputControls.forEach(control => { control.disabled = true; });
+  try {
+    await restoreUploadedData();
+    META.bc02MonthReports = rememberedBC02MonthReports();
+    rebuildControls();
+    initTargetRegistration();
+    initSaoViet();
+  } finally {
+    reportInputControls.forEach(control => { control.disabled = false; });
+  }
+}
+initializeDashboard();
 function adContractReport(agentCode) {
   const month = periodSel.value;
   const agent = ROSTER.find(person => person.code === agentCode);
