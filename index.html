@@ -480,6 +480,12 @@ body.settings-open{overflow:hidden}body.settings-open:before{content:"";position
 .annual-quarter-metrics div {padding:9px 10px; background:#f2f7fc; border:1px solid #dfebf5; border-radius:7px}
 .annual-quarter-metrics dt {color:#496780; font-size:11px}
 .annual-quarter-metrics dd {margin:3px 0 0; color:#133d60; font-size:15px; font-weight:800}
+.annual-quarter-guidance {
+  margin:0 0 14px; padding:10px 12px; border:1px solid #ead096; border-left:3px solid #bb851f;
+  border-radius:7px; background:#fff8e8; color:#503a18; font-size:13px; line-height:1.45;
+}
+.annual-quarter-guidance h4 {margin:0 0 3px; font:inherit; font-weight:800}
+.annual-quarter-guidance p {margin:0}
 .annual-quarter-table {min-width:560px}
 .annual-quarter-table small.annual-quarter-note {display:block;margin-top:4px;font-size:11px}
 .annual-quarter-table th,.annual-quarter-table td {text-align:left; white-space:normal}
@@ -798,6 +804,10 @@ body.settings-open{overflow:hidden}body.settings-open:before{content:"";position
     </div>
     <div class="report-dialog-body">
       <dl class="annual-quarter-metrics" id="annualQuarterMetrics"></dl>
+      <section class="annual-quarter-guidance" aria-labelledby="annualQuarterGuidanceTitle">
+        <h4 id="annualQuarterGuidanceTitle">Để đạt mốc tiếp theo</h4>
+        <p id="annualQuarterNext"></p>
+      </section>
       <div class="table-wrap">
         <table class="annual-quarter-table">
           <thead><tr><th>Quý</th><th>IP / FYP xét thưởng</th><th>Mốc thưởng quý</th><th>Trạng thái</th><th>Còn thiếu</th></tr></thead>
@@ -806,7 +816,6 @@ body.settings-open{overflow:hidden}body.settings-open:before{content:"";position
       </div>
       <p class="annual-quarter-note" id="annualQuarterReason"></p>
       <ul class="annual-quarter-conditions" id="annualQuarterConditions"></ul>
-      <p class="annual-quarter-note" id="annualQuarterNext"></p>
     </div>
   </form>
 </dialog>
@@ -2284,9 +2293,7 @@ function openAnnualRewardDetail(row, focus) {
   document.querySelector('#annualQuarterReason').textContent = detail.reason;
   document.querySelector('#annualQuarterConditions').innerHTML =
     detail.needs.map(item => `<li>${esc(item)}</li>`).join('');
-  const next = document.querySelector('#annualQuarterNext');
-  next.hidden = !row.available || row.nextReward <= row.currentReward;
-  next.textContent = `Thưởng ở mốc kế tiếp ${rewardMoney(row.nextReward)}`;
+  document.querySelector('#annualQuarterNext').textContent = detail.nextGuidance;
   document.querySelector('#annualRewardDetail').showModal();
 }
 
