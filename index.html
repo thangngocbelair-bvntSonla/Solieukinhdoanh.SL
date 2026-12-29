@@ -486,6 +486,11 @@ body.settings-open{overflow:hidden}body.settings-open:before{content:"";position
 }
 .annual-quarter-guidance h4 {margin:0 0 3px; font:inherit; font-weight:800}
 .annual-quarter-guidance p {margin:0}
+.tvv-2027-basis-button {margin-top:7px}
+.tvv-2027-basis-grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+.tvv-2027-basis-grid label {display:grid; gap:4px; font-size:12px}
+.tvv-2027-basis-table {min-width:460px}
+.tvv-2027-basis-table input,.tvv-2027-basis-grid select {width:100%; box-sizing:border-box}
 .annual-quarter-table {min-width:560px}
 .annual-quarter-table small.annual-quarter-note {display:block;margin-top:4px;font-size:11px}
 .annual-quarter-table th,.annual-quarter-table td {text-align:left; white-space:normal}
@@ -557,7 +562,7 @@ body.settings-open{overflow:hidden}body.settings-open:before{content:"";position
  <div class="sv-summary" id="svSummary"></div>
  <section class="sv-section"><div class="sv-section-head"><div><h3 id="svTableTitle">Bảng xếp hạng cá nhân</h3><p id="svTableDesc">Xếp theo FYP KTM cá nhân lũy kế.</p></div><span class="pill" id="svAsOf">—</span></div><div class="sv-table-wrap" id="svTable"></div><div id="svReceiptNote" class="sv-note" hidden></div><div class="sv-note">FYP tháng xét tạm tính theo IP trên BC02. Các tháng trước dùng FYP phát hành trên KPI04, đối chiếu theo ngày thu của từng hợp đồng. Đường đua cá nhân tính cho tất cả TVV, kể cả người đang là Trưởng Nhóm hoặc Trưởng Ban. Đường đua tuyển dụng chỉ tính TVV mới có ít nhất một hợp đồng FYP ≥ 12 triệu đồng được phát hành trong 30 ngày lịch đầu tiên từ ngày bắt đầu làm việc.</div></section>
 </section>
-<section class="target-page" id="targetPage" hidden><div class="target-page-head"><div><div class="eyebrow">ĐĂNG KÝ KẾ HOẠCH</div><h2>Đăng ký mục tiêu kinh doanh</h2><p>Chọn cấp đối tượng, kỳ hiệu lực và nhập mục tiêu. Mục tiêu các tháng trước được giữ nguyên.</p></div></div><div class="target-level-tabs" role="tablist" aria-label="Cấp đăng ký"><button type="button" class="target-level-tab active" data-level="TVV" role="tab" aria-selected="true">TVV</button><button type="button" class="target-level-tab" data-level="TN" role="tab" aria-selected="false">TN · Trưởng nhóm</button><button type="button" class="target-level-tab" data-level="TB" role="tab" aria-selected="false">TB · Trưởng ban</button></div><div class="target-form"><div class="target-filters"><div class="field"><label for="targetAdFilter">AD quản lý</label><select id="targetAdFilter"><option value="">Tất cả AD</option></select></div><div class="field"><label for="targetBanFilter">Ban</label><select id="targetBanFilter"><option value="">Tất cả Ban</option></select></div><div class="field"><label for="targetGroupFilter">Nhóm</label><select id="targetGroupFilter"><option value="">Tất cả Nhóm</option></select></div><div class="field"><label for="targetEntity">Đối tượng đăng ký</label><select id="targetEntity"></select></div></div><div class="target-inputs"><div class="field"><label for="targetEffectiveMonth">Tháng bắt đầu áp dụng</label><select id="targetEffectiveMonth"></select></div><div class="field"><label for="targetAmount">Mục tiêu AFYP</label><div class="target-amount-wrap"><input id="targetAmount" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Nhập số triệu đồng"><span>triệu đồng</span></div></div><div class="target-current"><span id="targetCurrentLabel">Mục tiêu đang áp dụng</span><strong id="targetCurrentValue">—</strong></div><div class="target-current target-tvvs-total" id="targetTvvTotalCard" hidden><span>Tổng mục tiêu TVV trong nhóm</span><strong id="targetTvvTotalValue">—</strong><small id="targetTvvTotalDetail"></small></div></div><div class="target-actions"><p id="targetSaveStatus" role="status">Chọn đối tượng và tháng hiệu lực để bắt đầu.</p><button type="button" id="saveRegisteredTarget">Lưu mục tiêu</button></div><section class="target-guidance" id="targetGuidance" hidden></section></div><div class="target-note"><strong>Lưu ý:</strong> Mục tiêu mới chỉ áp dụng từ tháng hiệu lực đã chọn; các tháng trước không bị thay đổi. Ở cấp TN, kế hoạch Nhóm được hiển thị riêng với tổng mục tiêu TVV đã đăng ký trong Nhóm; hai số liệu không tự ghi đè lẫn nhau. Mục tiêu TVV và TB được lưu riêng trong trình duyệt này.</div><details class="income-forecast" id="incomeForecastPanel" hidden><summary><span><strong>Dự báo thu nhập theo mục tiêu</strong><small id="incomeForecastSubtitle">Chọn TVV và tháng để ước tính quyền lợi theo chính sách.</small></span><span class="forecast-toggle">MỞ / THU GỌN</span></summary><div class="income-forecast-body"><div class="income-forecast-controls"><div><label for="incomeTraining">Đào tạo TVV mới</label><select id="incomeTraining"><option value="unknown">Chưa cập nhật</option><option value="yes">Đã hoàn thành</option><option value="no">Chưa hoàn thành</option></select></div><div class="income-forecast-kpi goal"><small>MỤC TIÊU AFYP THÁNG</small><strong id="incomeGoalAfyp">—</strong></div><div class="income-forecast-kpi"><small>THÁNG ĐANG DỰ BÁO</small><strong id="incomeForecastMonth">—</strong></div></div><div class="income-forecast-kpis"><div class="income-forecast-kpi"><small>THU NHẬP ƯỚC TÍNH HIỆN TẠI</small><strong id="incomeCurrentTotal">—</strong></div><div class="income-forecast-kpi goal"><small>THU NHẬP NẾU ĐẠT MỤC TIÊU</small><strong id="incomeGoalTotal">—</strong></div><div class="income-forecast-kpi delta"><small>CHÊNH LỆCH ƯỚC TÍNH</small><strong id="incomeDeltaTotal">—</strong></div></div><div class="income-forecast-grid"><section class="income-forecast-panel"><h4>Cơ cấu thu nhập dự kiến · hiện tại và khi đạt mục tiêu</h4><table><thead><tr><th>Khoản thu nhập</th><th>Hiện tại</th><th>Đạt mục tiêu</th></tr></thead><tbody id="incomeForecastRows"></tbody><tfoot><tr><td>Tổng thu nhập dự kiến</td><td id="incomeForecastCurrentFoot">—</td><td id="incomeForecastTargetFoot">—</td></tr></tfoot></table></section><section class="income-forecast-panel"><h4>Kết quả lũy kế theo kịch bản</h4><table><tbody id="incomeForecastCumulative"></tbody></table></section></div><div class="income-forecast-warning" id="incomeForecastWarning" hidden></div><div class="income-forecast-actions"><button type="button" id="exportIncomeForecastPoster" aria-haspopup="dialog" disabled>Xem trước poster TVV</button><span id="incomeForecastExportStatus" role="status"></span></div><p class="income-forecast-note">Ước tính trước thu hồi; không phải cam kết thu nhập. Mục tiêu được hiểu là tổng AFYP mục tiêu tháng, thay cho AFYP thực tế của đúng tháng đó trong kịch bản. Dữ liệu dashboard không giữ trạng thái Có hiệu lực/chưa Có hiệu lực cho từng hợp đồng; kết quả hiện tại dựa trên nguồn doanh thu đã nạp và quy tắc chọn nguồn của dashboard. Dự báo mặc định giả định PR15 đạt 100% và áp dụng hệ số TLTP 88%; không sử dụng dữ liệu phí thực thu quý. Đây là kết quả tham khảo, không thay thế quyết toán chính sách.</p></div></details><details class="income-forecast" id="managerIncomePanel" hidden>
+<section class="target-page" id="targetPage" hidden><div class="target-page-head"><div><div class="eyebrow">ĐĂNG KÝ KẾ HOẠCH</div><h2>Đăng ký mục tiêu kinh doanh</h2><p>Chọn cấp đối tượng, kỳ hiệu lực và nhập mục tiêu. Mục tiêu các tháng trước được giữ nguyên.</p></div></div><div class="target-level-tabs" role="tablist" aria-label="Cấp đăng ký"><button type="button" class="target-level-tab active" data-level="TVV" role="tab" aria-selected="true">TVV</button><button type="button" class="target-level-tab" data-level="TN" role="tab" aria-selected="false">TN · Trưởng nhóm</button><button type="button" class="target-level-tab" data-level="TB" role="tab" aria-selected="false">TB · Trưởng ban</button></div><div class="target-form"><div class="target-filters"><div class="field"><label for="targetAdFilter">AD quản lý</label><select id="targetAdFilter"><option value="">Tất cả AD</option></select></div><div class="field"><label for="targetBanFilter">Ban</label><select id="targetBanFilter"><option value="">Tất cả Ban</option></select></div><div class="field"><label for="targetGroupFilter">Nhóm</label><select id="targetGroupFilter"><option value="">Tất cả Nhóm</option></select></div><div class="field"><label for="targetEntity">Đối tượng đăng ký</label><select id="targetEntity"></select></div></div><div class="target-inputs"><div class="field"><label for="targetEffectiveMonth">Tháng bắt đầu áp dụng</label><select id="targetEffectiveMonth"></select></div><div class="field"><label for="targetAmount">Mục tiêu AFYP</label><div class="target-amount-wrap"><input id="targetAmount" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Nhập số triệu đồng"><span>triệu đồng</span></div></div><div class="target-current"><span id="targetCurrentLabel">Mục tiêu đang áp dụng</span><strong id="targetCurrentValue">—</strong></div><div class="target-current target-tvvs-total" id="targetTvvTotalCard" hidden><span>Tổng mục tiêu TVV trong nhóm</span><strong id="targetTvvTotalValue">—</strong><small id="targetTvvTotalDetail"></small></div></div><div class="target-actions"><p id="targetSaveStatus" role="status">Chọn đối tượng và tháng hiệu lực để bắt đầu.</p><button type="button" id="saveRegisteredTarget">Lưu mục tiêu</button></div><section class="target-guidance" id="targetGuidance" hidden></section></div><div class="target-note"><strong>Lưu ý:</strong> Mục tiêu mới chỉ áp dụng từ tháng hiệu lực đã chọn; các tháng trước không bị thay đổi. Ở cấp TN, kế hoạch Nhóm được hiển thị riêng với tổng mục tiêu TVV đã đăng ký trong Nhóm; hai số liệu không tự ghi đè lẫn nhau. Mục tiêu TVV và TB được lưu riêng trong trình duyệt này.</div><details class="income-forecast" id="incomeForecastPanel" hidden><summary><span><strong>Dự báo thu nhập theo mục tiêu</strong><small id="incomeForecastSubtitle">Chọn TVV và tháng để ước tính quyền lợi theo chính sách.</small></span><span class="forecast-toggle">MỞ / THU GỌN</span></summary><div class="income-forecast-body"><div class="income-forecast-controls"><div><label for="incomeTraining">Đào tạo TVV mới</label><select id="incomeTraining"><option value="unknown">Chưa cập nhật</option><option value="yes">Đã hoàn thành</option><option value="no">Chưa hoàn thành</option></select><button type="button" class="staff-export tvv-2027-basis-button" id="forecastTvv2027Basis" hidden>Căn cứ thưởng 2027</button></div><div class="income-forecast-kpi goal"><small>MỤC TIÊU AFYP THÁNG</small><strong id="incomeGoalAfyp">—</strong></div><div class="income-forecast-kpi"><small>THÁNG ĐANG DỰ BÁO</small><strong id="incomeForecastMonth">—</strong></div></div><div class="income-forecast-kpis"><div class="income-forecast-kpi"><small>THU NHẬP ƯỚC TÍNH HIỆN TẠI</small><strong id="incomeCurrentTotal">—</strong></div><div class="income-forecast-kpi goal"><small>THU NHẬP NẾU ĐẠT MỤC TIÊU</small><strong id="incomeGoalTotal">—</strong></div><div class="income-forecast-kpi delta"><small>CHÊNH LỆCH ƯỚC TÍNH</small><strong id="incomeDeltaTotal">—</strong></div></div><div class="income-forecast-grid"><section class="income-forecast-panel"><h4>Cơ cấu thu nhập dự kiến · hiện tại và khi đạt mục tiêu</h4><table><thead><tr><th>Khoản thu nhập</th><th>Hiện tại</th><th>Đạt mục tiêu</th></tr></thead><tbody id="incomeForecastRows"></tbody><tfoot><tr><td>Tổng thu nhập dự kiến</td><td id="incomeForecastCurrentFoot">—</td><td id="incomeForecastTargetFoot">—</td></tr></tfoot></table></section><section class="income-forecast-panel"><h4>Kết quả lũy kế theo kịch bản</h4><table><tbody id="incomeForecastCumulative"></tbody></table></section></div><div class="income-forecast-warning" id="incomeForecastWarning" hidden></div><div class="income-forecast-actions"><button type="button" id="exportIncomeForecastPoster" aria-haspopup="dialog" disabled>Xem trước poster TVV</button><span id="incomeForecastExportStatus" role="status"></span></div><p class="income-forecast-note">Ước tính trước thu hồi; không phải cam kết thu nhập. Mục tiêu được hiểu là tổng AFYP mục tiêu tháng, thay cho AFYP thực tế của đúng tháng đó trong kịch bản. Dữ liệu dashboard không giữ trạng thái Có hiệu lực/chưa Có hiệu lực cho từng hợp đồng; kết quả hiện tại dựa trên nguồn doanh thu đã nạp và quy tắc chọn nguồn của dashboard. Dự báo mặc định giả định PR15 đạt 100% và áp dụng hệ số TLTP 88%; không sử dụng dữ liệu phí thực thu quý. Đây là kết quả tham khảo, không thay thế quyết toán chính sách.</p></div></details><details class="income-forecast" id="managerIncomePanel" hidden>
   <summary>
     <span><strong id="managerIncomeTitle">Dự báo thu nhập</strong><small id="managerIncomeScope"></small></span>
     <span class="forecast-toggle">MỞ / THU GỌN</span>
@@ -807,6 +812,7 @@ body.settings-open{overflow:hidden}body.settings-open:before{content:"";position
       <section class="annual-quarter-guidance" aria-labelledby="annualQuarterGuidanceTitle">
         <h4 id="annualQuarterGuidanceTitle">Để đạt mốc tiếp theo</h4>
         <p id="annualQuarterNext"></p>
+        <button type="button" class="staff-export tvv-2027-basis-button" id="annualTvv2027Basis" hidden>Cập nhật căn cứ 2027</button>
       </section>
       <div class="table-wrap">
         <table class="annual-quarter-table">
@@ -817,6 +823,33 @@ body.settings-open{overflow:hidden}body.settings-open:before{content:"";position
       <p class="annual-quarter-note" id="annualQuarterReason"></p>
       <ul class="annual-quarter-conditions" id="annualQuarterConditions"></ul>
     </div>
+  </form>
+</dialog>
+<dialog class="report-dialog" id="tvv2027BasisDialog" aria-labelledby="tvv2027BasisTitle">
+  <form method="dialog">
+    <div class="report-dialog-head">
+      <div><h3 id="tvv2027BasisTitle">Căn cứ thưởng TVV 2027</h3><p id="tvv2027BasisCaption"></p></div>
+      <button class="staff-close" type="button" onclick="this.closest('dialog').close()">Đóng</button>
+    </div>
+    <div class="report-dialog-body">
+      <div class="tvv-2027-basis-grid">
+        <label>Huấn luyện trong 3 tháng đầu
+          <select name="training"><option value="unknown">Chưa xác nhận</option><option value="yes">Đã hoàn thành</option><option value="no">Chưa hoàn thành</option></select>
+        </label>
+        <label>Diện tuyển lại chỉ hưởng thưởng tháng
+          <select name="rehire"><option value="unknown">Chưa xác nhận</option><option value="no">Không thuộc diện này</option><option value="yes">Thuộc diện này</option></select>
+        </label>
+      </div>
+      <p class="report-dialog-note">Nhập chỉ tiêu chất lượng theo số đã xác nhận. Doanh thu và FYC lấy từ KPI04 theo ngày phát hành.</p>
+      <div class="table-wrap">
+        <table class="tvv-2027-basis-table">
+          <thead><tr><th scope="col">Quý</th><th scope="col">PR15 (%)</th><th scope="col">TLTP (%)</th><th scope="col">Phí thực thu (đ)</th></tr></thead>
+          <tbody id="tvv2027QualityRows"></tbody>
+        </table>
+      </div>
+      <p class="report-dialog-error" id="tvv2027BasisStatus" role="status"></p>
+    </div>
+    <div class="report-dialog-actions"><button class="plan-save" type="submit">Lưu căn cứ</button></div>
   </form>
 </dialog>
 <dialog class="report-dialog wide" id="tvvContractDialog" aria-labelledby="tvvContractTitle">
@@ -1686,7 +1719,7 @@ document.addEventListener('click',e=>{const activityButton=e.target.closest('[da
       openAnnualRewardPanel(focus, agents, document.querySelector('#adStaffDrilldown'));
       return;
     }
-    REWARD_ROWS=buildRewardRows(ACTIVE_REWARD_TAB,focus,agents);const title=REWARD_TABS[ACTIVE_REWARD_TAB],panel=document.querySelector('#adStaffDrilldown'),n=REWARD_ROWS.length,eligible=REWARD_ROWS.filter(r=>r.currentReward>0&&r.eligibility!=='Thiếu dữ liệu nguồn').length;panel._staffExportState={title,agents:REWARD_ROWS.map(r=>r.agent),asOf:periodAsOfDate(focus),month:focus,monthLabel:fmtDateMonth(focus),ad:adReportSel.options[adReportSel.selectedIndex]?.text,ban:'Theo phạm vi AD',group:'Tất cả Nhóm'};panel.innerHTML=`<div class="staff-drill-panel reward-drill-panel"><div class="staff-drill-head"><strong>${esc(title)} · ${eligible} TVV có thưởng dự kiến / ${n} TVV theo dõi</strong><div class="staff-actions"><button type="button" class="staff-export" data-reward-export>Xuất Excel</button><button type="button" class="staff-close">Đóng</button></div></div><p class="staff-note">${TVV_REWARD_SOURCE}. ${esc(REWARD_NOTES[ACTIVE_REWARD_TAB])} · Các số liệu và tiền thưởng là dự kiến; dòng thiếu dữ liệu được gắn nhãn riêng.</p><div class="table-wrap reward-table-wrap">${rewardHTML(REWARD_ROWS)}</div></div>`;panel.hidden=false;panel.scrollIntoView({behavior:'smooth',block:'nearest'});return}const close=e.target.closest('.staff-close');if(close){const panel=close.closest('[id$="Drilldown"]');if(panel){panel.hidden=true;panel.innerHTML=''}return}const adButton=e.target.closest('[data-ad-staff-group]');const mainButton=e.target.closest('[data-main-staff-group]');if(adButton||mainButton){const button=adButton||mainButton,ad=!!adButton,key=button.getAttribute(ad?'data-ad-staff-group':'data-main-staff-group'),groups=ad?AD_STAFF_GROUPS:MAIN_STAFF_GROUPS,agents=groups[key]||[],container=document.querySelector(ad?'#adStaffDrilldown':'#tvvStaffDrilldown'),title=button.querySelector('span')?.textContent||button.innerText.split('\n')[0],focus=periodSel.value,asOf=focus?`${focus}-31`:'';let note='';if(key==='noRevenue'){const meta=(ad?AD_STAFF_GROUPS:MAIN_STAFF_GROUPS);if(!meta.noRevenueDataComplete)note='Không kết luận được TVV không có doanh thu cho các tháng thiếu dữ liệu; danh sách chỉ gồm TVV có đủ dữ liệu 5 tháng.'}container._staffExportState={title,agents:[...agents],asOf,month:focus,monthLabel:focus?fmtDateMonth(focus):'',ad:ad?adReportSel.options[adReportSel.selectedIndex]?.text:'',ban:banSel.value||'',group:groupSel.value&&groupSel.value!=='*'?groupSel.value:'Tất cả Nhóm'};container.innerHTML=staffDrillHTML(title,agents,asOf,note);container.hidden=false;container.scrollIntoView({behavior:'smooth',block:'nearest'});return}const link=e.target.closest('a[data-agent-report]');if(link)prepareAgentReportLink(link)});
+    REWARD_ROWS=buildRewardRows(ACTIVE_REWARD_TAB,focus,agents);const title=REWARD_TABS[ACTIVE_REWARD_TAB],panel=document.querySelector('#adStaffDrilldown'),n=REWARD_ROWS.length,eligible=REWARD_ROWS.filter(r=>r.currentReward>0&&r.eligibility!=='Thiếu dữ liệu nguồn').length;panel._staffExportState={title,agents:REWARD_ROWS.map(r=>r.agent),asOf:periodAsOfDate(focus),month:focus,monthLabel:fmtDateMonth(focus),ad:adReportSel.options[adReportSel.selectedIndex]?.text,ban:'Theo phạm vi AD',group:'Tất cả Nhóm'};panel.innerHTML=`<div class="staff-drill-panel reward-drill-panel"><div class="staff-drill-head"><strong>${esc(title)} · ${eligible} TVV có thưởng dự kiến / ${n} TVV theo dõi</strong><div class="staff-actions"><button type="button" class="staff-export" data-reward-export>Xuất Excel</button><button type="button" class="staff-close">Đóng</button></div></div><p class="staff-note">${TVV_REWARD_SOURCE}. ${esc(tvvRewardNotes(ACTIVE_REWARD_TAB,focus))} · Các số liệu và tiền thưởng là dự kiến; dòng thiếu dữ liệu được gắn nhãn riêng.</p><div class="table-wrap reward-table-wrap">${rewardHTML(REWARD_ROWS)}</div></div>`;panel.hidden=false;panel.scrollIntoView({behavior:'smooth',block:'nearest'});return}const close=e.target.closest('.staff-close');if(close){const panel=close.closest('[id$="Drilldown"]');if(panel){panel.hidden=true;panel.innerHTML=''}return}const adButton=e.target.closest('[data-ad-staff-group]');const mainButton=e.target.closest('[data-main-staff-group]');if(adButton||mainButton){const button=adButton||mainButton,ad=!!adButton,key=button.getAttribute(ad?'data-ad-staff-group':'data-main-staff-group'),groups=ad?AD_STAFF_GROUPS:MAIN_STAFF_GROUPS,agents=groups[key]||[],container=document.querySelector(ad?'#adStaffDrilldown':'#tvvStaffDrilldown'),title=button.querySelector('span')?.textContent||button.innerText.split('\n')[0],focus=periodSel.value,asOf=focus?`${focus}-31`:'';let note='';if(key==='noRevenue'){const meta=(ad?AD_STAFF_GROUPS:MAIN_STAFF_GROUPS);if(!meta.noRevenueDataComplete)note='Không kết luận được TVV không có doanh thu cho các tháng thiếu dữ liệu; danh sách chỉ gồm TVV có đủ dữ liệu 5 tháng.'}container._staffExportState={title,agents:[...agents],asOf,month:focus,monthLabel:focus?fmtDateMonth(focus):'',ad:ad?adReportSel.options[adReportSel.selectedIndex]?.text:'',ban:banSel.value||'',group:groupSel.value&&groupSel.value!=='*'?groupSel.value:'Tất cả Nhóm'};container.innerHTML=staffDrillHTML(title,agents,asOf,note);container.hidden=false;container.scrollIntoView({behavior:'smooth',block:'nearest'});return}const link=e.target.closest('a[data-agent-report]');if(link)prepareAgentReportLink(link)});
 function renderRanking(agents,b){const {ranked}=bc02MonthlyRanking(agents,periodSel.value);const selectedAgent=ROSTER.find(a=>a.code===tvvSel.value);const scope=selectedAgent?selectedAgent.name:(groupSel.value==='*'?banSel.value:groupSel.value);document.querySelector('#rankDesc').textContent=`${scope} · ${fmtDateMonth(periodSel.value)} · AFYP tạm thu BC02 · Đơn vị đồng`;document.querySelector('#ranking').innerHTML=ranked.length?ranked.map((x,i)=>`<div class="rank-row"><div class="rank-num ${i<3?'top'+(i+1):''}">${['🥇','🥈','🥉'][i]||i+1}</div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-sub">${esc(x.a.group)} · ${esc(x.a.code)}</div></div><div class="rank-value">${fmt(x.stat.afyp)} đ</div></div>`).join(''):'<div class="rank-empty">Chưa có hợp đồng trong kỳ đang chọn.</div>'}
 function monthStat(agents,month,focus) {
   const allowed = new Set(agents.map(agent => agent.code));
@@ -2011,15 +2044,15 @@ const ANNUAL_SORT_VALUE = {
   reward: row => row.currentReward
 };
 
-function annualTableHeader() {
-  return `<thead><tr>${Object.entries(ANNUAL_COLUMNS).map(([key, label]) =>
+function annualTableHeader(columns = ANNUAL_COLUMNS) {
+  return `<thead><tr>${Object.entries(columns).map(([key, label]) =>
     key === 'next' ? `<th scope="col" class="annual-next-step">${label}</th>` : `<th scope="col"${key === 'ip' || key === 'reward' ? ' class="annual-money"' : ''}>
       <button type="button" class="annual-column-trigger" data-annual-column="${key}" aria-haspopup="dialog"
         aria-expanded="false" aria-label="Lọc ${esc(label)}">${esc(label)} <span class="annual-column-indicator" aria-hidden="true">▾</span></button>
     </th>`).join('')}</tr></thead>`;
 }
 
-function annualColumnFields(key, selected, order) {
+function annualColumnFields(key, selected, order, options = ANNUAL_COLUMN_OPTIONS) {
   let fields;
   if (key === 'search') {
     fields = `<label>Tên hoặc mã TVV<input name="query" type="search" value="${esc(selected)}" autocomplete="off"></label>`;
@@ -2036,7 +2069,7 @@ function annualColumnFields(key, selected, order) {
       ANNUAL_COLUMN_OPTIONS.state.map(([value, label]) =>
         `<option value="${value}"${selected === value ? ' selected' : ''}>${label}</option>`).join('')}</select></label>`;
   } else {
-    fields = ANNUAL_COLUMN_OPTIONS[key].map(([value,label]) =>
+    fields = options[key].map(([value,label]) =>
       `<label class="annual-column-choice"><input type="checkbox" name="choice" value="${value}"${selected.includes(value) ? ' checked' : ''}> ${label}</label>`).join('');
   }
   if (!ANNUAL_SORT_VALUE[key]) return fields;
@@ -2047,14 +2080,14 @@ function annualColumnFields(key, selected, order) {
     <option value="desc"${order === 'desc' ? ' selected' : ''}>${desc}</option></select></label>`;
 }
 
-function showAnnualColumnFilter(trigger, selected, order, apply, clear) {
+function showAnnualColumnFilter(trigger, selected, order, apply, clear, columns, options) {
   const key = trigger.dataset.annualColumn;
   const dialog = document.querySelector('#annualColumnFilter');
   const form = document.querySelector('#annualColumnFilterForm');
   const fields = document.querySelector('#annualColumnFields');
   const issue = document.querySelector('#annualColumnIssue');
-  document.querySelector('#annualColumnFilterTitle').textContent = 'Lọc ' + ANNUAL_COLUMNS[key];
-  fields.innerHTML = annualColumnFields(key, selected, order);
+  document.querySelector('#annualColumnFilterTitle').textContent = 'Lọc ' + columns[key];
+  fields.innerHTML = annualColumnFields(key, selected, order, options);
   issue.hidden = true;
   fields.onclick = event => {
     const button = event.target.closest('[data-ip-preset]');
@@ -2069,7 +2102,7 @@ function showAnnualColumnFilter(trigger, selected, order, apply, clear) {
     const data = new FormData(form);
     const range = [data.get('minimum') || '', data.get('maximum') || ''];
     if (key === 'ip' && range.every(Boolean) && Number(range[0]) > Number(range[1])) {
-      issue.textContent = 'Mức IP từ cần nhỏ hơn hoặc bằng mức IP đến.';
+      issue.textContent = columns.ip + ' từ cần nhỏ hơn hoặc bằng mức đến.';
       issue.hidden = false;
       form.elements.minimum.focus();
       return;
@@ -2099,7 +2132,345 @@ function showAnnualColumnFilter(trigger, selected, order, apply, clear) {
   fields.querySelector('input, select')?.focus({preventScroll:true});
 }
 
+const TVV_2027_ACTIVITY_IP = 5000000;
+const TVV_2027_MINIMUM_IP = 12000000;
+const TVV_2027_MONTHLY_TIERS = [[50000000,.18],[24000000,.15],[12000000,.10]];
+const TVV_2027_QUARTER_TIERS = [[500000000,.25],[350000000,.20],[250000000,.18],
+  [150000000,.15],[90000000,.13],[60000000,.10],[24000000,.08]];
+const TVV_2027_QUARTER_NAMES = ['I','II','III','IV'];
+const TVV_2027_NOTES = {
+  monthly: 'Chính sách 2027. Tháng liền trước phải có ít nhất 1 HĐ phát hành và tổng IP ≥5 triệu. Bậc IP tháng xét 12/24/50 triệu tương ứng 10%/15%/18% nhân FYC tháng.',
+  quarter: 'Chính sách 2027. Xếp bậc theo FYP quý, có quy đổi quý lẻ. Thưởng = FYC quý × tỷ lệ bậc × hệ số TLTP. Điều kiện TLTP ≥60% và PR15 ≥85%.',
+  annual: 'Chính sách 2027. Cần hoạt động trong quý IV và có quý đạt thưởng. Mức 1 triệu với 1 quý cần FYP năm thực đạt ≥50 triệu. Mỗi tháng hoạt động cần ít nhất 1 HĐ phát hành và IP ≥5 triệu.',
+  new: 'Chính sách 2027. Thưởng tháng và thưởng chặng xét riêng. Thưởng chặng tính tháng chạm mốc. TVV tuyển lại thuộc diện quy định chỉ xét thưởng tháng.'
+};
+const tvvPolicy2027 = month => /^2027-(0[1-9]|1[0-2])$/.test(month);
+const tvv2027Rate = (tiers, revenue) => tiers.find(([limit]) => revenue >= limit)?.[1] || 0;
+const tvv2027Number = value => value != null && String(value).trim() !== '' && Number.isFinite(Number(value))
+  ? Number(value) : null;
+const tvv2027Money = value => value == null ? 'Chưa đủ dữ liệu' : fmtIncome(value);
+
+function tvv2027Settings(code) {
+  const independentlySaved = readIncomeSettings(code, '2027');
+  return {...independentlySaved, training: independentlySaved.training ||
+    readIncomeSettings(code, '2026').training || 'unknown'};
+}
+
+function tvv2027Month(code, month, focus) {
+  const {rows, available} = kpiMonthRevenueSource(month, focus);
+  let ip = 0, fyp = 0, afyp = 0, fyc = 0;
+  const contracts = new Set();
+  for (const row of rows) {
+    if (row.agent !== code) continue;
+    ip += Number(row.ip) || 0;
+    fyp += Number(row.fyp) || 0;
+    afyp += Number(row.afyp) || 0;
+    if (row.policyFyc == null) fyc = null;
+    else if (fyc != null) fyc += Number(row.policyFyc);
+    const contract = revenueContractNumber(row.contract);
+    if (contract) contracts.add(contract);
+  }
+  return {available, ip, fyp, afyp, fyc: available ? fyc : null, contracts:contracts.size};
+}
+
+function tvv2027Active(month) {
+  if (!month.available) return null;
+  return month.contracts > 0 && month.ip >= TVV_2027_ACTIVITY_IP;
+}
+
+function tvv2027Monthly(month, prior) {
+  const rate = tvv2027Rate(TVV_2027_MONTHLY_TIERS, month.ip);
+  if (!month.available) return null;
+  if (!rate || prior === false) return 0;
+  return prior == null || month.fyc == null ? null : month.fyc * rate;
+}
+
+function tvv2027NewReward(tenure, current, stage, settings) {
+  if (tenure < 1 || tenure > 12) return {monthly:0, crossing:0, ip:0, previous:0, stage:0, total:0};
+  const number = Math.ceil(tenure / 3);
+  const trained = settings.training;
+  const monthly = !current.available ? null : current.ip < TVV_2027_MINIMUM_IP ? 0 :
+    tenure <= 3 || trained === 'yes' ? 1000000 : trained === 'no' ? 500000 : null;
+  const ip = stage.reduce((total, month) => total + month.ip, 0);
+  const previous = ip - current.ip;
+  const reachesFirst = previous < 50000000 && ip >= 50000000;
+  const reachesFast = number === 1 && previous < 100000000 && ip >= 100000000;
+  let crossing = 0;
+  if (settings.rehire !== 'yes') {
+    if (stage.some(month => !month.available)) crossing = null;
+    else if ((reachesFirst || reachesFast) && settings.rehire !== 'no') crossing = null;
+    else if (reachesFirst && number > 1 && !['yes','no'].includes(trained)) crossing = null;
+    else crossing = (reachesFirst ? number === 1 || trained === 'yes' ? 3000000 : 1500000 : 0) +
+      (reachesFast ? 3000000 : 0);
+  }
+  return {monthly, crossing, ip, previous, stage:number, total:monthly == null || crossing == null ? null : monthly + crossing};
+}
+
+function tvv2027Quarter(agent, number, monthNumbers, read, settings) {
+  const months = monthNumbers.map(number => '2027-' + String(number).padStart(2,'0'));
+  const rows = months.map(read);
+  const missing = months.filter((month,index) => !rows[index].available);
+  const fyp = rows.reduce((total, row) => total + row.fyp, 0);
+  const ip = rows.reduce((total, row) => total + row.ip, 0);
+  const fyc = rows.every(row => row.fyc != null) ? rows.reduce((total, row) => total + row.fyc, 0) : null;
+  const days = months.length ? tvvPartialQuarter(agent, 2027, number, monthNumbers.at(-1)) : null;
+  const rewardBasis = tvvQuarterFypForReward(fyp, days);
+  const rate = tvv2027Rate(TVV_2027_QUARTER_TIERS, rewardBasis);
+  const input = settings.quality?.[number] || {};
+  const pr15 = tvv2027Number(input.pr15), tltp = tvv2027Number(input.tltp), fees = tvv2027Number(input.fees);
+  let factor = null;
+  if (tltp != null) {
+    factor = tltp < 60 ? 0 : tltp < 70 ? .30 : tltp < 80 ? .50 : tltp < 88 ? .80 :
+      fees == null ? null : fees >= 30000000 ? tltp / 88 : 1;
+  }
+  const reached = months.length > 0;
+  const complete = months.length === 3;
+  const available = reached && missing.length < months.length;
+  let amount = 0;
+  const needs = [];
+  if (reached) {
+    if (missing.length) needs.push('KPI04 tháng ' + missing.map(month => Number(month.slice(5))).join(', '));
+    if (rate && pr15 == null) needs.push('PR15');
+    if (rate && tltp == null) needs.push('TLTP');
+    if (rate && tltp >= 88 && fees == null) needs.push('phí thực thu');
+    if (rate && fyc == null && !missing.length) needs.push('FYC trên KPI04');
+    if (missing.length) amount = null;
+    else if (rate && !(pr15 != null && pr15 < 85) && factor !== 0)
+      amount = pr15 == null || factor == null || fyc == null ? null : fyc * rate * factor;
+  }
+  return {number, reached, complete, available, missing, ip, fyp, fyc, rewardBasis, rate, factor,
+    pr15, tltp, fees, amount, needs, partial: days ? {...days, actualFyp:fyp, rewardBasis} : null};
+}
+
+function tvv2027Evaluate(agent, focus, settings, scenario) {
+  const monthNumber = Number(focus.slice(5));
+  const sample = new Map();
+  function read(month) {
+    if (!sample.has(month)) {
+      const beforeStart = agent.startDate && month < agent.startDate.slice(0,7);
+      const stats = beforeStart ? {available:true,ip:0,fyp:0,afyp:0,fyc:0,contracts:0}
+        : month === focus && scenario ? scenario : tvv2027Month(agent.code,month,focus);
+      sample.set(month,stats);
+    }
+    return sample.get(month);
+  }
+  const current = read(focus);
+  const previous = read(monthKeyOffset(focus,-1));
+  const tenure = incomeTenureMonths(agent,focus);
+  const stageMonths = tenure >= 1 && tenure <= 12 ? (tenure - 1) % 3 + 1 : 0;
+  const stage = Array.from({length:stageMonths}, (_,i) => read(monthKeyOffset(focus,i + 1 - stageMonths)));
+  const quarters = TVV_2027_QUARTER_NAMES.map((_, index) =>
+    tvv2027Quarter(agent,index + 1,Array.from({length:3},(_,i) => index * 3 + i + 1)
+      .filter(month => month <= monthNumber),read,settings));
+  const fyp = quarters.reduce((sum, item) => sum + item.fyp, 0);
+  const ip = quarters.reduce((sum, item) => sum + item.ip, 0);
+  const fourthMonths = rewardMonths(2027,10,monthNumber).map(read);
+  const q4Active = fourthMonths.some(month => tvv2027Active(month) === true);
+  const qualified = quarters.filter(quarter => quarter.complete && quarter.amount > 0).length;
+  const annualNeeds = quarters.filter(quarter => quarter.missing.length || quarter.complete && quarter.amount == null)
+    .map(quarter => 'Quý ' + TVV_2027_QUARTER_NAMES[quarter.number - 1] + ' cần ' + quarter.needs.join(', '));
+  const annual = annualNeeds.length ? null : q4Active ? annualRewardAmount(qualified,fyp) : 0;
+  const monthlyCondition = tvv2027Active(previous);
+  return {current,previous,tenure,monthlyCondition,monthly:tvv2027Monthly(current,monthlyCondition),
+    newcomer:tvv2027NewReward(tenure,current,stage,settings),quarters,
+    quarter:quarters[Math.ceil(monthNumber/3) - 1],qualified,q4Active,annualNeeds,annual,ip,fyp};
+}
+
+function tvv2027RewardRow(row, tab, focus, includeAnnual) {
+  const data = tvv2027Evaluate(row.agent,focus,tvv2027Settings(row.code));
+  const {current,previous,quarter,newcomer} = data;
+  let amount;
+  if (tab === 'monthly') {
+    amount = data.monthly;
+    row.actual = current.ip;
+    row.metric = 'IP phát hành tháng xét';
+    row.rate = formatPercent(tvv2027Rate(TVV_2027_MONTHLY_TIERS,current.ip));
+    row.detail = 'IP tháng trước ' + rewardMoney(previous.ip) + '. ' +
+      (data.monthlyCondition == null ? 'Thiếu KPI04 tháng trước.' :
+        data.monthlyCondition ? 'Đạt điều kiện hoạt động tháng trước.' : 'Tháng trước cần ít nhất 1 HĐ phát hành và IP ≥5 triệu.');
+    if (amount == null && current.available && current.fyc == null) row.detail += ' Thiếu FYC tháng trên KPI04.';
+    const next = TVV_2027_MONTHLY_TIERS.findLast(([limit]) => limit > current.ip);
+    if (next && current.available) {
+      row.nextThreshold = next[0];
+      row.gap = next[0] - current.ip;
+      row.detail += ' Mốc IP kế tiếp ' + rewardMoney(next[0]) + '.';
+    }
+  } else if (tab === 'quarter') {
+    amount = quarter.amount;
+    row.actual = quarter.rewardBasis;
+    row.metric = 'FYP xét thưởng quý ' + TVV_2027_QUARTER_NAMES[quarter.number - 1];
+    row.rate = formatPercent(quarter.rate);
+    row.detail = tvv2027QuarterDescription(quarter);
+    const next = TVV_2027_QUARTER_TIERS.findLast(([limit]) => limit > quarter.rewardBasis);
+    if (next && !quarter.missing.length) {
+      row.nextThreshold = next[0];
+      row.gap = Math.max(0,tvvQuarterActualThreshold(next[0],quarter.partial) - quarter.fyp);
+      row.detail += ' Mốc FYP xét thưởng kế tiếp ' + rewardMoney(next[0]) + '.';
+    }
+  } else if (tab === 'annual') {
+    amount = data.annual;
+    row.actual = data.fyp;
+    row.metric = 'FYP thực đạt năm';
+    row.detail = 'Quý đạt thưởng ' + data.qualified + '/4. ' + (data.q4Active ? 'Đạt hoạt động quý IV.' : 'Chưa đạt hoạt động quý IV.');
+    if (data.annualNeeds.length) row.detail += ' ' + data.annualNeeds.join('. ') + '.';
+    if (includeAnnual) row.annualBreakdown = {policy2027:data, quarterIps:data.quarters.filter(q => q.reached).map(q=>q.ip)};
+  } else {
+    if (!newcomer.stage) return null;
+    amount = newcomer.total;
+    row.actual = newcomer.ip;
+    row.metric = 'IP phát hành chặng ' + newcomer.stage;
+    row.detail = 'Tháng thâm niên ' + data.tenure + '. Thưởng tháng ' + tvv2027Money(newcomer.monthly) +
+      ', thưởng chặng ' + tvv2027Money(newcomer.crossing) + '.';
+    if (amount == null) row.detail += ' Kiểm tra tháng KPI04, huấn luyện hoặc diện tuyển lại.';
+  }
+  row.available = amount != null;
+  row.currentReward = amount ?? 0;
+  row.policy2027 = true;
+  row.eligibility = amount == null ? 'Thiếu dữ liệu nguồn' : amount > 0 ? 'Đạt dự kiến' : 'Chưa đạt';
+  return row;
+}
+
+function tvv2027QuarterDescription(quarter) {
+  const notes = [];
+  if (quarter.partial) notes.push(tvvPartialQuarterNote(quarter.partial));
+  if (!quarter.complete) notes.push('Quý đang tích lũy.');
+  if (quarter.pr15 != null && quarter.pr15 < 85) notes.push('PR15 dưới 85%.');
+  if (quarter.tltp != null && quarter.tltp < 60) notes.push('TLTP dưới 60%.');
+  if (quarter.needs.length) notes.push('Cần bổ sung ' + quarter.needs.join(', ') + '.');
+  return notes.join(' ') || 'Xét theo FYP, FYC và chất lượng của quý.';
+}
+
+function tvv2027AnnualEvaluation(row, lastMonth) {
+  const data = row.annualBreakdown.policy2027;
+  const state = !row.available ? 'missing' : row.currentReward > 0 ? 'earned' : 'pending';
+  const reasonCodes = [state === 'missing' ? 'missingData' : state];
+  const needCodes = [];
+  const needs = data.annualNeeds.map(message => 'Bổ sung dữ liệu. ' + message + '.');
+  if (needs.length) needCodes.push('missingData');
+  if (!data.q4Active) {
+    reasonCodes.push(lastMonth < 10 ? 'beforeQ4' : 'noQ4Ip');
+    needCodes.push('q4Ip');
+    needs.push('Cần ít nhất một tháng quý IV có HĐ phát hành và tổng IP ≥5 triệu.');
+  }
+  const yearGap = Math.max(0, Math.ceil(ANNUAL_REWARD_YEAR_IP - data.fyp));
+  if (data.qualified === 1 && yearGap && row.available) {
+    reasonCodes.push('annualIp');
+    needCodes.push('annualIp');
+    needs.push('Cần thêm ' + rewardMoney(yearGap) + ' FYP thực đạt năm để đủ mốc 50 triệu.');
+  }
+  const currentQuarter = data.quarter;
+  const quarterName = 'quý ' + TVV_2027_QUARTER_NAMES[currentQuarter.number - 1];
+  const gap = Math.max(0,Math.ceil(tvvQuarterActualThreshold(ANNUAL_REWARD_QUARTER_IP,currentQuarter.partial) - currentQuarter.fyp));
+  let nextGuidance = '';
+  if (state === 'missing') nextGuidance = needs[0];
+  else if (data.qualified === 4) nextGuidance = 'Đã đạt mốc cao nhất ' + rewardMoney(row.currentReward) + ' dự kiến.';
+  else {
+    const unlock = annualRewardAmount(data.qualified, data.fyp);
+    const instructions = [];
+    let target = 0;
+    if (!data.q4Active && unlock > 0) target = unlock;
+    else if (data.qualified === 1 && yearGap) target = 1000000;
+    else if (currentQuarter.amount > 0 && currentQuarter.complete) {
+      if (currentQuarter.number < 4) instructions.push('Cần đạt thêm thưởng quý ' + TVV_2027_QUARTER_NAMES[currentQuarter.number] + '.');
+      else instructions.push('Cần thêm một quý đủ điều kiện thưởng để lên mốc tiếp theo.');
+      target = annualRewardAmount(data.qualified + 1,Math.max(data.fyp,ANNUAL_REWARD_YEAR_IP));
+    } else {
+      if (gap) instructions.push('Cần thêm ' + rewardMoney(gap) + ' FYP thực đạt ' + quarterName + '.');
+      instructions.push('Xác nhận TLTP ≥60%, PR15 ≥85% và FYC xét thưởng của ' + quarterName + '.');
+      if (data.qualified === 0 && yearGap) instructions.push('Đồng thời đạt 50 triệu FYP thực đạt cả năm.');
+      target = annualRewardAmount(data.qualified + 1,Math.max(data.fyp,ANNUAL_REWARD_YEAR_IP));
+    }
+    if (!data.q4Active) instructions.push('Cần ít nhất một tháng quý IV có HĐ phát hành và tổng IP ≥5 triệu.');
+    if (data.qualified === 1 && yearGap) instructions.push('Cần thêm ' + rewardMoney(yearGap) + ' FYP thực đạt năm để đủ mốc 50 triệu.');
+    nextGuidance = instructions.join(' ') + ' Mức thưởng khi đủ điều kiện ' + rewardMoney(target) + '.';
+    if (data.qualified === 0) {
+      reasonCodes.push('quarterIp');
+      needCodes.push('quarterIp');
+      if (gap && row.available) needs.push('Cần thêm ' + rewardMoney(gap) + ' FYP thực đạt ' + quarterName + '.');
+    }
+  }
+  return {quarters:data.quarters, qualified:data.qualified, q4Ip:data.quarters[3].ip, state,
+    reason:row.detail, needs, reasonCodes, needCodes, nextGuidance,
+    status:{earned:'Đạt dự kiến',pending:'Chưa đạt',missing:'Thiếu dữ liệu'}[state]};
+}
+
+function formatPercent(rate) {
+  return Number.isFinite(rate) ? new Intl.NumberFormat('vi-VN',{style:'percent',maximumFractionDigits:2}).format(rate) : '—';
+}
+
+function tvv2027Forecast(agent, month, targetAfyp, settings) {
+  const actualState = tvv2027Evaluate(agent,month,settings);
+  const {current:actual,previous,quarter,tenure,monthlyCondition} = actualState;
+  const scenario = {ip:targetAfyp, fyp:targetAfyp, afyp:targetAfyp, fyc:targetAfyp * .30,
+    contracts:targetAfyp > 0 ? 1 : 0, available:true};
+  const goal = tvv2027Evaluate(agent,month,settings,scenario);
+  const quarterDue = quarter.complete, yearDue = month === '2027-12';
+  const currentQuarterReward = quarterDue ? quarter.amount : 0, targetQuarterReward = quarterDue ? goal.quarter.amount : 0;
+  const month13 = yearDue ? actualState.annual : 0, targetMonth13 = yearDue ? goal.annual : 0;
+  const currentValues = [actual.fyc,actualState.monthly,actualState.newcomer.total,currentQuarterReward,month13];
+  const goalValues = [scenario.fyc,goal.monthly,goal.newcomer.total,targetQuarterReward,targetMonth13];
+  const currentTotal = currentValues.reduce((sum,value) => sum + (value ?? 0),0);
+  const targetTotal = goalValues.reduce((sum,value) => sum + (value ?? 0),0);
+  const incomplete = [...currentValues,...goalValues].some(value => value == null);
+  return {policy2027:true, actual, previous, currentFyc:actual.fyc,targetFyc:scenario.fyc,
+    currentMonthlyReward:actualState.monthly,targetMonthlyReward:goal.monthly,
+    currentNew:actualState.newcomer.total,targetNew:goal.newcomer.total,currentQuarterReward,targetQuarterReward,
+    month13,targetMonth13,currentTotal,targetTotal,delta:incomplete ? null : targetTotal-currentTotal,incomplete,
+    scenarioQIp:goal.quarter.ip,scenarioYearIp:goal.ip,scenarioQFyp:goal.quarter.fyp,scenarioYearFyp:goal.fyp,
+    scenarioYtdIp:goal.ip,scenarioYtdFyp:goal.fyp,stage:goal.newcomer.stage,tenure,eligible:goal.newcomer.stage>0,
+    available:actual.available,monthlyCondition,rateCurrent:tvv2027Rate(TVV_2027_MONTHLY_TIERS,actual.ip),
+    rateTarget:tvv2027Rate(TVV_2027_MONTHLY_TIERS,targetAfyp),qRate:goal.quarter.rate,adj:goal.quarter.factor,
+    quarter:quarter.number,isQuarterEnd:quarterDue,prevMonthIp:previous.ip,
+    ...(quarter.partial ? {quarterProration:{...quarter.partial,currentRewardFyp:quarter.rewardBasis,targetRewardFyp:goal.quarter.rewardBasis}} : {})};
+}
+
+function tvv2027ShowBasis(agent, onSaved) {
+  const dialog = document.querySelector('#tvv2027BasisDialog');
+  const form = dialog.querySelector('form');
+  const settings = tvv2027Settings(agent.code);
+  dialog.querySelector('#tvv2027BasisCaption').textContent = agent.name + ' · ' + agent.code;
+  form.elements.training.value = settings.training;
+  form.elements.rehire.value = settings.rehire || 'unknown';
+  const quality = [[ 'pr15','PR15 cuối quý',100],['tltp','TLTP quý',null],['fees','Phí thực thu quý',null]];
+  dialog.querySelector('#tvv2027QualityRows').innerHTML = TVV_2027_QUARTER_NAMES.map((label,index) => {
+    const number = index + 1;
+    return `<tr><th scope="row">Quý ${label}</th>${quality.map(([key,field,max]) =>
+      `<td><input name="${key}${number}" type="number" min="0" step="${key === 'fees' ? '1' : 'any'}" ${max ? 'max="' + max + '"' : ''}
+      aria-label="${field} quý ${label}" value="${esc(settings.quality?.[number]?.[key] ?? '')}" placeholder="Chưa có"></td>`).join('')}</tr>`;
+  }).join('');
+  const status = dialog.querySelector('#tvv2027BasisStatus');
+  status.textContent = '';
+  form.onsubmit = event => {
+    event.preventDefault();
+    const saved = {...settings, training:form.elements.training.value, rehire:form.elements.rehire.value, quality:{}};
+    for (let number=1; number<=4; number++) {
+      saved.quality[number] = Object.fromEntries(quality.map(([key]) => [key,form.elements[key+number].value]));
+    }
+    try {
+      localStorage.setItem(incomeSettingKey(agent.code,'2027'),JSON.stringify(saved));
+    } catch (error) {
+      status.textContent = 'Chưa lưu được trên trình duyệt. Vui lòng kiểm tra quyền lưu trữ.';
+      return;
+    }
+    dialog.close();
+    onSaved();
+  };
+  dialog.showModal();
+}
+
+function tvv2027QuarterDetail(quarter) {
+  const name = 'Quý ' + TVV_2027_QUARTER_NAMES[quarter.number - 1] + (quarter.partial ? ' lẻ tháng' : '');
+  const remaining = Math.max(0,Math.ceil(tvvQuarterActualThreshold(ANNUAL_REWARD_QUARTER_IP,quarter.partial) - quarter.fyp));
+  const status = !quarter.reached ? 'Chưa đến kỳ' : !quarter.complete ? 'Đang tích lũy'
+    : quarter.amount == null ? 'Thiếu dữ liệu' : quarter.amount > 0 ? 'Đạt thưởng' : 'Chưa đạt thưởng';
+  const gap = quarter.reached && quarter.available && remaining ? rewardMoney(remaining) + ' FYP thực' : '—';
+  const note = quarter.reached ? tvv2027QuarterDescription(quarter) : '';
+  return `<tr><th scope="row">${name}</th><td>${quarter.available ? rewardMoney(quarter.rewardBasis) : '—'}</td>
+    <td>${rewardMoney(ANNUAL_REWARD_QUARTER_IP)}</td><td>${status}${note ? `<small class="annual-quarter-note">${esc(note)}</small>` : ''}</td><td>${gap}</td></tr>`;
+}
+
 function describeAnnualReward(row, year, lastMonth, coverage) {
+  if (row.annualBreakdown.policy2027) return tvv2027AnnualEvaluation(row,lastMonth);
   const {quarterIps, partialQuarters, qualified, q4Ip, q4Active} = row.annualBreakdown;
   const quarters = Array.from({length: 4}, (_, index) => {
     const start = index * 3 + 1;
@@ -2181,6 +2552,7 @@ function annualRewardAmount(qualified, total) {
 }
 
 function annualNextGuidance(row, lastMonth) {
+  if (row.annualBreakdown.policy2027) return row.annualEvaluation.nextGuidance;
   const {quarters, qualified, state, needs} = row.annualEvaluation;
   if (state === 'missing') return needs[0] || 'Bổ sung báo cáo để xác định mốc tiếp theo.';
   if (qualified >= 4) return `Đã đạt mốc cao nhất ${rewardMoney(row.currentReward)} dự kiến.`;
@@ -2246,7 +2618,7 @@ function annualRewardHTML(rows) {
           <small>${esc([row.code, row.group, row.ban].filter(Boolean).join(' · '))}</small></td>
         <td class="annual-money">${detail.quarters.some(quarter => quarter.available) ? rewardMoney(row.actual) : '—'}</td>
         <td>${detail.qualified}/${row.annualBreakdown.quarterIps.length}</td>
-        <td class="annual-money reward-good">${rewardMoney(row.currentReward)}</td>
+        <td class="annual-money reward-good">${row.annualBreakdown.policy2027 && !row.available ? '—' : rewardMoney(row.currentReward)}</td>
         <td class="annual-next-step">${esc(detail.nextGuidance)}</td>
         <td><span class="annual-reward-state ${detail.state}">${detail.status}</span></td>
         <td>${esc(detail.reason)}</td><td>${needs}</td>
@@ -2254,22 +2626,32 @@ function annualRewardHTML(rows) {
   }).join('');
 }
 
-function openAnnualRewardDetail(row, focus) {
+function openAnnualRewardDetail(row, focus, refreshRows) {
   const detail = row.annualEvaluation;
+  const is2027 = tvvPolicy2027(focus);
+  const basisButton = document.querySelector('#annualTvv2027Basis');
+  basisButton.hidden = !is2027;
+  basisButton.onclick = is2027 ? () => tvv2027ShowBasis(row.agent, () => {
+    Object.assign(row,tvv2027RewardRow({...row},'annual',focus,true));
+    row.annualEvaluation = tvv2027AnnualEvaluation(row,Number(focus.slice(5)));
+    renderRewards();
+    refreshRows?.();
+    openAnnualRewardDetail(row,focus,refreshRows);
+  }) : null;
   const anySources = detail.quarters.some(quarter => quarter.available);
   const fourthQuarter = detail.quarters[3];
   const metrics = [
-    ['IP năm', anySources ? rewardMoney(row.actual) : '—'],
+    [is2027 ? 'FYP năm' : 'IP năm', anySources ? rewardMoney(row.actual) : '—'],
     ['Quý đạt mốc', `${detail.qualified}/${row.annualBreakdown.quarterIps.length}`],
     ['IP quý IV', fourthQuarter.available ? rewardMoney(detail.q4Ip) : '—'],
-    ['Thưởng dự kiến', rewardMoney(row.currentReward)]
+    ['Thưởng dự kiến', is2027 && !row.available ? 'Chưa đủ dữ liệu' : rewardMoney(row.currentReward)]
   ];
   document.querySelector('#annualRewardDetailTitle').textContent = row.name;
   document.querySelector('#annualRewardDetailCaption').textContent =
     [row.code, row.group, row.ban, fmtDateMonth(focus)].filter(Boolean).join(' · ');
   document.querySelector('#annualQuarterMetrics').innerHTML = metrics.map(([label, value]) =>
     `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('');
-  document.querySelector('#annualQuarterRows').innerHTML = detail.quarters.map(quarter => {
+  document.querySelector('#annualQuarterRows').innerHTML = is2027 ? detail.quarters.map(tvv2027QuarterDetail).join('') : detail.quarters.map(quarter => {
     let status = 'Chưa đến kỳ';
     let gap = '—';
     if (quarter.reached && quarter.missing.length) {
@@ -2294,10 +2676,19 @@ function openAnnualRewardDetail(row, focus) {
   document.querySelector('#annualQuarterConditions').innerHTML =
     detail.needs.map(item => `<li>${esc(item)}</li>`).join('');
   document.querySelector('#annualQuarterNext').textContent = detail.nextGuidance;
-  document.querySelector('#annualRewardDetail').showModal();
+  const dialog = document.querySelector('#annualRewardDetail');
+  if (!dialog.open) dialog.showModal();
 }
 
 function openAnnualRewardPanel(focus, agents, panel) {
+  const is2027 = tvvPolicy2027(focus);
+  const columns = is2027 ? {...ANNUAL_COLUMNS, ip:'FYP năm'} : ANNUAL_COLUMNS;
+  const options = is2027 ? {...ANNUAL_COLUMN_OPTIONS,
+    reason:[['earned','Đủ điều kiện'],['beforeQ4','Chưa đến quý IV'],['noQ4Ip','Chưa đạt hoạt động quý IV'],
+      ['quarterIp','Chưa có quý đạt mốc'],['annualIp','FYP năm chưa đạt 50 triệu'],['missingData','Thiếu dữ liệu nguồn']],
+    need:[['q4Ip','Đạt hoạt động quý IV'],['quarterIp','Đạt mốc FYP quý'],
+      ['annualIp','Đạt mốc FYP năm khi có 1 quý đạt'],['missingData','Bổ sung dữ liệu']]
+  } : ANNUAL_COLUMN_OPTIONS;
   const [year, lastMonth] = focus.split('-').map(Number);
   const coverage = new Map(rewardMonths(year, 1, lastMonth)
     .map(month => [month, kpiMonthRevenueSource(month, focus).available]));
@@ -2312,7 +2703,7 @@ function openAnnualRewardPanel(focus, agents, panel) {
     <div class="staff-drill-head"><strong>${esc(REWARD_TABS.annual)} · ${fmt(eligible)} TVV có thưởng dự kiến / ${fmt(rows.length)} TVV theo dõi</strong>
       <div class="staff-actions"><button type="button" class="staff-export" data-reward-export>Xuất Excel</button>
         <button type="button" class="staff-close">Đóng</button></div></div>
-    <p class="staff-note">${TVV_REWARD_SOURCE}. ${esc(REWARD_NOTES.annual)}</p>
+    <p class="staff-note">${TVV_REWARD_SOURCE}. ${esc(tvvRewardNotes('annual',focus))}</p>
     <div class="annual-reward-filters">
       <label>Tìm TVV<input id="annualRewardSearch" type="search" placeholder="Tên hoặc mã TVV" autocomplete="off"></label>
       <label>Ban<select id="annualRewardBan"></select></label>
@@ -2326,7 +2717,7 @@ function openAnnualRewardPanel(focus, agents, panel) {
       <button type="button" class="annual-filter-clear" id="annualFilterReset" hidden>Xóa bộ lọc</button>
     </div>
     <div class="table-wrap annual-reward-table-wrap" id="annualRewardRows">
-      <table class="annual-reward-table">${annualTableHeader()}<tbody></tbody></table>
+      <table class="annual-reward-table">${annualTableHeader(columns)}<tbody></tbody></table>
     </div>
   </div>`;
 
@@ -2365,7 +2756,7 @@ function openAnnualRewardPanel(focus, agents, panel) {
     reason: row => row.annualEvaluation.reasonCodes,
     need: row => row.annualEvaluation.needCodes
   };
-  const optionLabel = (key, value) => ANNUAL_COLUMN_OPTIONS[key].find(option => option[0] === value)?.[1] || '';
+  const optionLabel = (key, value) => options[key].find(option => option[0] === value)?.[1] || '';
   let range = ['', ''];
   let ordering = null;
 
@@ -2421,12 +2812,12 @@ function openAnnualRewardPanel(focus, agents, panel) {
       const preset = ANNUAL_IP_PRESETS.find(([, , lower, upper]) => min === lower && max === upper);
       const label = preset?.[1] || [min && 'Từ ' + rewardMoney(Number(min)), max && 'đến ' + rewardMoney(Number(max))]
         .filter(Boolean).join(' ');
-      filters.push(['ip', ANNUAL_COLUMNS.ip, label]);
+      filters.push(['ip', columns.ip, label]);
     }
     for (const [key, list] of Object.entries(choices)) {
-      if (list.length) filters.push([key, ANNUAL_COLUMNS[key], list.map(value => optionLabel(key,value)).join(', ')]);
+      if (list.length) filters.push([key, columns[key], list.map(value => optionLabel(key,value)).join(', ')]);
     }
-    if (ordering) filters.push(['sort', 'Sắp xếp', ANNUAL_COLUMNS[ordering.key] + (ordering.order === 'asc' ? ' ↑' : ' ↓')]);
+    if (ordering) filters.push(['sort', 'Sắp xếp', columns[ordering.key] + (ordering.order === 'asc' ? ' ↑' : ' ↓')]);
     return filters;
   }
 
@@ -2488,12 +2879,12 @@ function openAnnualRewardPanel(focus, agents, panel) {
     if (trigger) {
       const key = trigger.dataset.annualColumn;
       showAnnualColumnFilter(trigger, selectedFor(key), ordering?.key === key ? ordering.order : '',
-        (value, order) => applyColumn(key, value, order), () => clearFilter(key));
+        (value, order) => applyColumn(key, value, order), () => clearFilter(key), columns, options);
       return;
     }
     const button = event.target.closest('[data-annual-agent]');
     const row = button && lookup.get(button.dataset.annualAgent);
-    if (row) openAnnualRewardDetail(row, focus);
+    if (row) openAnnualRewardDetail(row, focus, refreshRows);
   });
   panel.hidden = false;
   panel.scrollIntoView({behavior:'smooth', block:'nearest'});
@@ -2501,6 +2892,11 @@ function openAnnualRewardPanel(focus, agents, panel) {
 
 function buildRewardRows(tab,focus,agents,withAnnualBreakdown=false){const [year,mm]=focus.split('-').map(Number),rows=[];
  for(const a of agents){let r={agent:a,group:a.group||'',ban:a.ban||'',ad:a.ad||'',code:a.code||'',name:a.name||'',stage:stageLabel(a,periodAsOfDate(focus)),actual:0,metric:'',threshold:'',rate:'',currentReward:0,nextThreshold:0,nextReward:0,gap:0,eligibility:'Đạt theo giả định',available:true,detail:''};
+  if (tvvPolicy2027(focus)) {
+    const result = tvv2027RewardRow(r, tab, focus, withAnnualBreakdown);
+    if (result) rows.push(result);
+    continue;
+  }
   if(tab==='monthly'){
    const prev=monthKeyOffset(focus,-1),p=rewardMonthIp(a,prev,focus),cur=rewardMonthIp(a,focus,focus);r.available=p.available&&cur.available;r.actual=cur.ip;r.metric='IP tháng xét';r.detail=`IP tháng liền trước ${rewardMoney(p.ip)}; điều kiện hoạt động tháng liền trước: ${p.ip>3000000?'Đạt':'Chưa đạt'}`;
    const tiers=[{min:12000000,rate:.10},{min:24000000,rate:.15},{min:50000000,rate:.18}];let tier=[...tiers].reverse().find(t=>cur.ip>=t.min);if(p.ip<=3000000){r.eligibility='Không đạt điều kiện IP tháng trước';}else if(tier){r.rate=(tier.rate*100)+'% FYC';r.threshold=rewardMoney(tier.min);r.currentReward=cur.ip*.30*tier.rate;r.eligibility='Đạt bậc IP';}else{r.eligibility='Chưa đạt mốc thưởng';}
@@ -2586,16 +2982,17 @@ function buildRewardRows(tab,focus,agents,withAnnualBreakdown=false){const [year
  }
  return rows.sort((a,b)=>b.currentReward-a.currentReward||a.name.localeCompare(b.name,'vi'));
 }
-function rewardHTML(rows){if(!rows.length)return '<div class="empty">Chưa có danh sách TVV phù hợp hoặc dữ liệu của kỳ đang xét chưa đầy đủ.</div>';return `<table><thead><tr><th>Họ và tên TVV</th><th>Ban</th><th>Nhóm</th><th>Mã đại lý</th><th>Giai đoạn</th><th>Chỉ tiêu / IP tính thưởng</th><th>Mốc hiện tại</th><th>Bậc / tỷ lệ</th><th>Thưởng dự kiến hiện tại</th><th>Còn thiếu đến mốc kế tiếp</th><th>Thưởng ở mốc kế tiếp</th><th>Trạng thái</th><th>Ghi chú / giả định</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="name reward-name-cell" title="${esc(r.name)}">${esc(r.name)}</td><td>${esc(r.ban)}</td><td>${esc(r.group)}</td><td>${esc(r.code)}</td><td>${esc(r.stage)}</td><td>${esc(r.metric)}: ${rewardMoney(r.actual)}</td><td>${esc(r.threshold||'—')}</td><td>${esc(r.rate||'—')}</td><td class="reward-good">${rewardMoney(r.currentReward)}</td><td class="reward-gap">${r.nextThreshold?rewardMoney(r.gap):'—'}</td><td>${r.nextThreshold?rewardMoney(r.nextReward):'—'}</td><td>${esc(r.eligibility)}</td><td>${esc(r.detail)}</td></tr>`).join('')}</tbody></table>`}
+function rewardHTML(rows){if(!rows.length)return '<div class="empty">Chưa có danh sách TVV phù hợp hoặc dữ liệu của kỳ đang xét chưa đầy đủ.</div>';return `<table><thead><tr><th>Họ và tên TVV</th><th>Ban</th><th>Nhóm</th><th>Mã đại lý</th><th>Giai đoạn</th><th>Chỉ tiêu / IP tính thưởng</th><th>Mốc hiện tại</th><th>Bậc / tỷ lệ</th><th>Thưởng dự kiến hiện tại</th><th>Còn thiếu đến mốc kế tiếp</th><th>Thưởng ở mốc kế tiếp</th><th>Trạng thái</th><th>Ghi chú / giả định</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="name reward-name-cell" title="${esc(r.name)}">${esc(r.name)}</td><td>${esc(r.ban)}</td><td>${esc(r.group)}</td><td>${esc(r.code)}</td><td>${esc(r.stage)}</td><td>${esc(r.metric)}: ${rewardMoney(r.actual)}</td><td>${esc(r.threshold||'—')}</td><td>${esc(r.rate||'—')}</td><td class="reward-good">${r.policy2027 && !r.available ? '—' : rewardMoney(r.currentReward)}</td><td class="reward-gap">${r.nextThreshold?rewardMoney(r.gap):'—'}</td><td>${r.nextThreshold && !r.policy2027?rewardMoney(r.nextReward):'—'}</td><td>${esc(r.eligibility)}</td><td>${esc(r.detail)}</td></tr>`).join('')}</tbody></table>`}
 const TVV_REWARD_SOURCE = 'KPI04 theo ngày phát hành';
+function tvvRewardNotes(tab, focus) { return (tvvPolicy2027(focus) ? TVV_2027_NOTES : REWARD_NOTES)[tab]; }
 const REWARD_NOTES={monthly:'Điều kiện: IP tháng liền trước >3 triệu. FYC dự kiến = IP × 30%; bậc IP tháng xét: ≥12 triệu (10%), ≥24 triệu (15%), ≥50 triệu (18%).',quarter:'Quý đủ dùng IP để ước tính FYP. Quý lẻ đầu tiên của TVV mới quy đổi FYP thực đạt theo số ngày lịch cả quý và số ngày từ khi bắt đầu đến hết quý. FYC dự kiến = tổng IP quý × 30%. PR15 ≥85% được giả định đạt; tỷ lệ điều chỉnh dùng 100% do chưa có phí thực thu. Thưởng dự kiến = FYC quý × tỷ lệ bậc.',annual:'Thưởng Tháng 13 năm 2026: cần có IP trong Q4 và có 1–4 quý đạt ngưỡng thưởng quý; mức thưởng theo quy chế. Quý lẻ đạt theo FYP quy đổi được tính một quý. Với 1 quý đạt, cần thêm tổng IP năm ≥50 triệu. Kết quả dùng dữ liệu lũy kế đến kỳ xét.',new:'Tính tháng/chặng theo Ngày bắt đầu làm việc. IP chặng là tổng IP trong 3 tháng; đào tạo Chặng 1 giả định hoàn thành. Chặng 1: 1 triệu/tháng khi IP tháng ≥12 triệu, 1,5 triệu/chặng khi IP chặng ≥50 triệu, thêm 3 triệu khi IP chặng ≥100 triệu. Chặng 2–4: 1 triệu/tháng và 3 triệu/chặng khi IP chặng ≥50 triệu.'};
 function renderRewards(){const focus=periodSel.value;if(!focus)return;const agents=rewardVisibleAgents(focus),host=document.querySelector('#adRewardCards');if(!host)return;const cards=Object.entries(REWARD_TABS).map(([tab,title])=>{const rows=buildRewardRows(tab,focus,agents),eligible=rows.filter(r=>r.currentReward>0&&r.eligibility!=='Thiếu dữ liệu nguồn').length;return `<button type="button" class="staff-metric-card reward-metric-card" data-ad-reward="${tab}"><span>${esc(title)}</span><strong>${fmt(eligible)}</strong><small>${rows.length} TVV · Xem danh sách</small></button>`}).join('');host.innerHTML=cards;}
 
-document.querySelector('#exportRewards').addEventListener('click',()=>{if(!REWARD_ROWS.length){alert('Danh sách hiện tại không có TVV để xuất.');return}const annual = ACTIVE_REWARD_TAB === 'annual'; const aoa=[['DANH SÁCH ƯỚC TÍNH THƯỞNG TVV'],['Loại thưởng',REWARD_TABS[ACTIVE_REWARD_TAB]],['Kỳ xét',periodSel.value],['AD quản lý',adReportSel.options[adReportSel.selectedIndex]?.text||'Tất cả AD'],['Nguồn',TVV_REWARD_SOURCE],['Giả định','PR15 đạt; TLTP điều chỉnh 100%; đào tạo Chặng 1 hoàn thành; FYC = IP × 30%; FYP = IP' +
+document.querySelector('#exportRewards').addEventListener('click',()=>{if(!REWARD_ROWS.length){alert('Danh sách hiện tại không có TVV để xuất.');return}const annual = ACTIVE_REWARD_TAB === 'annual'; const year2027 = tvvPolicy2027(periodSel.value); const aoa=[['DANH SÁCH ƯỚC TÍNH THƯỞNG TVV'],['Loại thưởng',REWARD_TABS[ACTIVE_REWARD_TAB]],['Kỳ xét',periodSel.value],['AD quản lý',adReportSel.options[adReportSel.selectedIndex]?.text||'Tất cả AD'],['Nguồn',TVV_REWARD_SOURCE],['Giả định',year2027 ? 'Chính sách 2027. Các chỉ tiêu chất lượng theo căn cứ đã nhập; doanh thu và FYC theo KPI04.' : 'PR15 đạt; TLTP điều chỉnh 100%; đào tạo Chặng 1 hoàn thành; FYC = IP × 30%; FYP = IP' +
     (annual || ACTIVE_REWARD_TAB === 'quarter' ? ' với quý đủ. Quý lẻ TVV mới dùng FYP xét thưởng quy đổi.' : '')],[],['Ban','Nhóm','Mã đại lý','Họ và tên TVV','Giai đoạn','Chỉ tiêu','IP/FYP kỳ xét','Mốc hiện tại','Bậc/tỷ lệ','Thưởng dự kiến hiện tại','Còn thiếu đến mốc kế tiếp','Mốc kế tiếp','Thưởng dự kiến tại mốc kế tiếp','Trạng thái','Ghi chú']];
   if (annual) aoa.at(-1).push('Lý do', 'Điều kiện còn thiếu', ANNUAL_NEXT_COLUMN);
   for (const r of REWARD_ROWS) {
-    const row = [r.ban,r.group,r.code,r.name,r.stage,r.metric,r.actual,r.threshold,r.rate,r.currentReward,r.gap||0,r.nextThreshold||'',r.nextReward,r.eligibility,r.detail];
+    const row = [r.ban,r.group,r.code,r.name,r.stage,r.metric,r.actual,r.threshold,r.rate,year2027 && !r.available ? null : r.currentReward,r.gap||0,r.nextThreshold||'',year2027 ? null : r.nextReward,r.eligibility,r.detail];
     if (annual) row.push(r.annualEvaluation.reason, r.annualEvaluation.needs.join(' · ') || '—', r.annualEvaluation.nextGuidance);
     aoa.push(row);
   }
@@ -2638,7 +3035,16 @@ function guidanceDate(v){if(!v)return 'Chưa xác định';const p=String(v).spl
 function guidanceMoney(n){return fmt(Math.max(0,Math.round(Number(n)||0)))}
 function guidanceGap(current,target){return Math.max(0,(Number(target)||0)-(Number(current)||0))}
 function guidanceCard(title,detail,current,target,available=true,extra=''){if(!available)return `<article class="target-guidance-card missing"><h4>${esc(title)}</h4><p>${esc(detail||'Chưa đủ dữ liệu để xác định.')}</p></article>`;const gap=guidanceGap(current,target),done=gap===0;return `<article class="target-guidance-card ${done?'good':'warn'}"><h4>${esc(title)}</h4><p>${esc(detail||'')}</p><p>${done?'<strong>Đã đạt mốc</strong>':`Còn thiếu <strong class="gap">${guidanceMoney(gap)} đ</strong>`}${extra?` · ${esc(extra)}`:''}</p></article>`}
-function targetGuidanceFor(code,month){const panel=document.querySelector('#targetGuidance'),a=ROSTER.find(x=>x.code===code);if(!panel||!a||!month){if(panel)panel.hidden=true;return}const asOf=periodAsOfDate(month),n=activityMonthNumber(a,asOf),stage=n&&n<=12?Math.ceil(n/3):0,start=a.startDate,endDate=start?(()=>{const d=new Date(start+'T00:00:00');d.setDate(d.getDate()+90);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})():'';const first90=!!start&&asOf>=start&&asOf<=endDate;const rows=SALES.filter(x=>x.agent===code&&start&&x.date>=start&&x.date<=endDate),contracts=[...new Map(rows.filter(x=>x.contract).map(x=>[x.contract,x])).values()],totalIp=rows.reduce((t,x)=>t+(Number(x.ip)||0),0),qualifiedContracts=contracts.filter(x=>(Number(x.afyp)||0)>=15000000&&(Number(x.ip)||0)>=7000000).length,successAvailable=!!start&&(rows.length>0||asOf>=endDate),successTarget=200000000,successEvaluated=!!start&&asOf>=endDate,successDone=successEvaluated&&totalIp>=successTarget&&qualifiedContracts>=6,successTickets=(first90||successEvaluated)&&qualifiedContracts>=6?(totalIp>=200000000?2:totalIp>=120000000?1:0):0;const currentMonthIp=kpiMonthRevenueSource(month,month).rows.filter(x=>x.agent===code).reduce((t,x)=>t+(Number(x.ip)||0),0),stageMonths=stage&&start?[0,1,2].map(i=>monthKeyOffset(start.slice(0,7),(stage-1)*3+i)).filter(m=>m<=month):[],stageIp=stageMonths.length?stageMonths.reduce((t,m)=>t+kpiMonthRevenueSource(m,month).rows.filter(x=>x.agent===code).reduce((z,x)=>z+(Number(x.ip)||0),0),0):0,stageTarget=stage?50000000:0,fastTarget=100000000;const q=Math.ceil(Number(month.slice(5))/3),qStart=(q-1)*3+1,qMonths=rewardMonths(Number(month.slice(0,4)),qStart,Number(month.slice(5))),qIp=qMonths.reduce((t,m)=>t+kpiMonthRevenueSource(m,month).rows.filter(x=>x.agent===code).reduce((z,x)=>z+(Number(x.ip)||0),0),0),ytdMonths=rewardMonths(Number(month.slice(0,4)),1,Number(month.slice(5))),ytdFyp=ytdMonths.reduce((t,m)=>t+kpiMonthRevenueSource(m,month).rows.filter(x=>x.agent===code).reduce((z,x)=>z+(Number(x.fyp)||0),0),0),quarterTiers=[24000000,60000000,90000000,150000000,250000000,350000000,500000000],nextQuarter=quarterTiers.find(x=>x>ytdFyp),qualifiedQuarters=Array.from({length:q},(_,i)=>{const end=Math.min((i+1)*3,Number(month.slice(5)));return rewardMonths(Number(month.slice(0,4)),i*3+1,end)}).map(months=>months.reduce((t,m)=>t+kpiMonthRevenueSource(m,month).rows.filter(x=>x.agent===code).reduce((z,x)=>z+(Number(x.ip)||0),0),0)).filter(x=>x>=24000000).length;const monthlyTarget=12000000,month13Gap=qualifiedQuarters<1?guidanceGap(qIp,24000000):0;let status=stage?`Tháng ${n} · Chặng ${stage}`:'Không xác định';let cards='';cards+=guidanceCard('Vượt chặng',`IP lũy kế trong chặng ${stage||'—'}: ${guidanceMoney(stageIp)} đ. Mốc chặng: ${guidanceMoney(stageTarget)} đ.`,stageIp,stageTarget,!!stage);cards+=guidanceCard('Xuất phát nhanh',`IP lũy kế chặng hiện tại: ${guidanceMoney(stageIp)} đ. Mốc Xuất phát nhanh: ${guidanceMoney(fastTarget)} đ.`,stageIp,fastTarget,!!stage&&stage===1,'Chỉ áp dụng theo logic chương trình hiện có');const successDetail=first90?`Trong 90 ngày đầu: tổng IP ${guidanceMoney(totalIp)} đ · ${qualifiedContracts}/6 HĐ đủ điều kiện · ${successTickets}/2 vé.`:successEvaluated?`Đã hết cửa sổ 90 ngày (${guidanceDate(start)}–${guidanceDate(endDate)}): tổng IP ${guidanceMoney(totalIp)} đ · ${qualifiedContracts}/6 HĐ đủ điều kiện · ${successTickets}/2 vé.`:start?`Cửa sổ 90 ngày: ${guidanceDate(start)} đến ${guidanceDate(endDate)}; chưa đến thời điểm đánh giá.`:'Thiếu ngày bắt đầu làm việc.';const successNeed=successDone?'Đã đạt đủ điều kiện IP và 6 hợp đồng':totalIp<120000000?`Còn thiếu ${guidanceMoney(120000000-totalIp)} đ để đạt 1 vé${qualifiedContracts<6?`; còn thiếu ${6-qualifiedContracts} HĐ đủ điều kiện`:''}`:totalIp<200000000?`Đã đủ IP 1 vé; còn thiếu ${guidanceMoney(200000000-totalIp)} đ để đạt 2 vé${qualifiedContracts<6?`; còn thiếu ${6-qualifiedContracts} HĐ đủ điều kiện`:''}`:qualifiedContracts<6?`Đã đủ IP 2 vé; còn thiếu ${6-qualifiedContracts} HĐ đủ điều kiện`:'Đang chờ xác nhận dữ liệu';cards+=`<article class="target-guidance-card ${successDone?'good':'warn'}"><h4>Thành công sớm – Phát triển bền</h4><p>${esc(successDetail)}</p><p>${esc(successNeed)} · Mốc 1 vé: 120 triệu; mốc 2 vé: 200 triệu</p></article>`;cards+=guidanceCard('Thưởng năng suất tháng',`IP tháng ${fmtDateMonth(month)}: ${guidanceMoney(currentMonthIp)} đ. Mốc xét thưởng: ${guidanceMoney(monthlyTarget)} đ.`,currentMonthIp,monthlyTarget,true,'Còn phụ thuộc điều kiện hoạt động tháng liền trước');cards+=guidanceCard('Thưởng quý',`FYP lũy kế năm đến ${fmtDateMonth(month)}: ${guidanceMoney(ytdFyp)} đ · IP quý ${q}: ${guidanceMoney(qIp)} đ. ${nextQuarter?`Bậc kế tiếp theo FYP năm: ${guidanceMoney(nextQuarter)} đ.`:'Đã đạt bậc FYP cao nhất.'}`,ytdFyp,nextQuarter||ytdFyp,true,'FYC quý vẫn tính từ IP quý · điều chỉnh dự báo 88%');const month13Done=qualifiedQuarters>=4,month13Detail=month13Done?`Đã có ${qualifiedQuarters}/4 quý đạt ngưỡng IP tối thiểu 24 triệu trong năm.`:`Đã có ${qualifiedQuarters}/${q} quý đạt ngưỡng IP tối thiểu 24 triệu đến kỳ này; cần đủ 4 quý trong năm để đạt mức cao nhất.${month13Gap?` Quý đang xét còn thiếu ${guidanceMoney(month13Gap)} đ để đạt ngưỡng.`:''}`;cards+=`<article class="target-guidance-card ${month13Done?'good':'warn'}"><h4>Thưởng tháng 13</h4><p>${esc(month13Detail)}</p><p>${month13Done?'<strong>Đã đạt điều kiện số quý</strong>':`Còn thiếu <strong class="gap">${Math.max(0,4-qualifiedQuarters)} quý</strong> đạt điều kiện`}</p></article>`;const suggested=[...new Set([monthlyTarget,stageIp<stageTarget?stageTarget-stageIp:monthlyTarget,stage===1&&stageIp<fastTarget?fastTarget-stageIp:monthlyTarget,first90&&totalIp<120000000?120000000-totalIp:monthlyTarget].filter(x=>x>0).map(x=>Math.ceil(x/1000000)*1000000))].sort((x,y)=>x-y);panel.hidden=false;panel.innerHTML=`<div class="target-guidance-head"><div><h3>Vì sao nên đăng ký mục tiêu này?</h3><p>Tiến độ được tính theo TVV, tháng hiệu lực đang chọn và dữ liệu KPI04 đã nạp. Các mốc chỉ là tư vấn kế hoạch, không thay thế quyết toán chính sách. Bậc thưởng quý dùng FYP lũy kế năm; FYC thưởng quý dùng IP quý.</p></div><span class="pill">${esc(status)}</span></div><div class="target-guidance-meta"><div><span>Ngày hiệu lực mã đại lý</span><strong>${esc(guidanceDate(a.startDate))}</strong></div><div><span>Tháng đang xét</span><strong>${esc(fmtDateMonth(month))}</strong></div><div><span>IP tháng đang xét</span><strong>${guidanceMoney(currentMonthIp)} đ</strong></div><div><span>IP lũy kế chặng</span><strong>${guidanceMoney(stageIp)} đ</strong></div></div><div class="target-guidance-grid">${cards}</div><div class="target-guidance-suggestions"><span>Mức mục tiêu gợi ý:</span>${suggested.map(v=>`<button type="button" data-guidance-target="${v}">${guidanceMoney(v)} đ</button>`).join('')}</div><p class="target-guidance-note">Chương trình Thành công sớm – Phát triển bền dùng IP (phí đầu tiên) và AFYP từ KPI04; một hợp đồng chỉ được tính khi AFYP ≥15 triệu và IP ≥7 triệu. Cửa sổ 90 ngày được tính chính xác từ ngày bắt đầu làm việc.</p>`}
+function targetGuidanceFor(code,month){const panel=document.querySelector('#targetGuidance'),a=ROSTER.find(x=>x.code===code);if(!panel||!a||!month){if(panel)panel.hidden=true;return}if(tvvPolicy2027(month)){
+ const data=tvv2027Evaluate(a,month,tvv2027Settings(code));
+ panel.hidden=false;
+ panel.innerHTML=`<div class="target-guidance-head"><div><h3>Gợi ý mục tiêu theo chính sách 2027</h3>
+ <p>Doanh thu thực tế lấy KPI04 theo ngày phát hành. Nhập căn cứ chất lượng trong mục dự báo để xem các khoản thưởng đủ điều kiện.</p></div></div>
+ <div class="target-guidance-grid">${guidanceCard('Hoạt động tháng','Có HĐ phát hành và tổng IP từ 5 triệu.',data.current.ip,TVV_2027_ACTIVITY_IP,data.current.available)}
+ ${guidanceCard('Mốc năng suất tháng','Điều kiện hoạt động tháng trước: '+(data.monthlyCondition==null?'chưa có KPI04':data.monthlyCondition?'đạt':'chưa đạt'),data.current.ip,TVV_2027_MINIMUM_IP,data.current.available)}
+ ${guidanceCard('FYP quý xét thưởng','Mốc đầu 24 triệu FYP xét thưởng, cùng điều kiện PR15 và TLTP.',data.quarter.rewardBasis,ANNUAL_REWARD_QUARTER_IP,!data.quarter.missing.length)}</div>`;
+ return;
+ }const asOf=periodAsOfDate(month),n=activityMonthNumber(a,asOf),stage=n&&n<=12?Math.ceil(n/3):0,start=a.startDate,endDate=start?(()=>{const d=new Date(start+'T00:00:00');d.setDate(d.getDate()+90);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})():'';const first90=!!start&&asOf>=start&&asOf<=endDate;const rows=SALES.filter(x=>x.agent===code&&start&&x.date>=start&&x.date<=endDate),contracts=[...new Map(rows.filter(x=>x.contract).map(x=>[x.contract,x])).values()],totalIp=rows.reduce((t,x)=>t+(Number(x.ip)||0),0),qualifiedContracts=contracts.filter(x=>(Number(x.afyp)||0)>=15000000&&(Number(x.ip)||0)>=7000000).length,successAvailable=!!start&&(rows.length>0||asOf>=endDate),successTarget=200000000,successEvaluated=!!start&&asOf>=endDate,successDone=successEvaluated&&totalIp>=successTarget&&qualifiedContracts>=6,successTickets=(first90||successEvaluated)&&qualifiedContracts>=6?(totalIp>=200000000?2:totalIp>=120000000?1:0):0;const currentMonthIp=kpiMonthRevenueSource(month,month).rows.filter(x=>x.agent===code).reduce((t,x)=>t+(Number(x.ip)||0),0),stageMonths=stage&&start?[0,1,2].map(i=>monthKeyOffset(start.slice(0,7),(stage-1)*3+i)).filter(m=>m<=month):[],stageIp=stageMonths.length?stageMonths.reduce((t,m)=>t+kpiMonthRevenueSource(m,month).rows.filter(x=>x.agent===code).reduce((z,x)=>z+(Number(x.ip)||0),0),0):0,stageTarget=stage?50000000:0,fastTarget=100000000;const q=Math.ceil(Number(month.slice(5))/3),qStart=(q-1)*3+1,qMonths=rewardMonths(Number(month.slice(0,4)),qStart,Number(month.slice(5))),qIp=qMonths.reduce((t,m)=>t+kpiMonthRevenueSource(m,month).rows.filter(x=>x.agent===code).reduce((z,x)=>z+(Number(x.ip)||0),0),0),ytdMonths=rewardMonths(Number(month.slice(0,4)),1,Number(month.slice(5))),ytdFyp=ytdMonths.reduce((t,m)=>t+kpiMonthRevenueSource(m,month).rows.filter(x=>x.agent===code).reduce((z,x)=>z+(Number(x.fyp)||0),0),0),quarterTiers=[24000000,60000000,90000000,150000000,250000000,350000000,500000000],nextQuarter=quarterTiers.find(x=>x>ytdFyp),qualifiedQuarters=Array.from({length:q},(_,i)=>{const end=Math.min((i+1)*3,Number(month.slice(5)));return rewardMonths(Number(month.slice(0,4)),i*3+1,end)}).map(months=>months.reduce((t,m)=>t+kpiMonthRevenueSource(m,month).rows.filter(x=>x.agent===code).reduce((z,x)=>z+(Number(x.ip)||0),0),0)).filter(x=>x>=24000000).length;const monthlyTarget=12000000,month13Gap=qualifiedQuarters<1?guidanceGap(qIp,24000000):0;let status=stage?`Tháng ${n} · Chặng ${stage}`:'Không xác định';let cards='';cards+=guidanceCard('Vượt chặng',`IP lũy kế trong chặng ${stage||'—'}: ${guidanceMoney(stageIp)} đ. Mốc chặng: ${guidanceMoney(stageTarget)} đ.`,stageIp,stageTarget,!!stage);cards+=guidanceCard('Xuất phát nhanh',`IP lũy kế chặng hiện tại: ${guidanceMoney(stageIp)} đ. Mốc Xuất phát nhanh: ${guidanceMoney(fastTarget)} đ.`,stageIp,fastTarget,!!stage&&stage===1,'Chỉ áp dụng theo logic chương trình hiện có');const successDetail=first90?`Trong 90 ngày đầu: tổng IP ${guidanceMoney(totalIp)} đ · ${qualifiedContracts}/6 HĐ đủ điều kiện · ${successTickets}/2 vé.`:successEvaluated?`Đã hết cửa sổ 90 ngày (${guidanceDate(start)}–${guidanceDate(endDate)}): tổng IP ${guidanceMoney(totalIp)} đ · ${qualifiedContracts}/6 HĐ đủ điều kiện · ${successTickets}/2 vé.`:start?`Cửa sổ 90 ngày: ${guidanceDate(start)} đến ${guidanceDate(endDate)}; chưa đến thời điểm đánh giá.`:'Thiếu ngày bắt đầu làm việc.';const successNeed=successDone?'Đã đạt đủ điều kiện IP và 6 hợp đồng':totalIp<120000000?`Còn thiếu ${guidanceMoney(120000000-totalIp)} đ để đạt 1 vé${qualifiedContracts<6?`; còn thiếu ${6-qualifiedContracts} HĐ đủ điều kiện`:''}`:totalIp<200000000?`Đã đủ IP 1 vé; còn thiếu ${guidanceMoney(200000000-totalIp)} đ để đạt 2 vé${qualifiedContracts<6?`; còn thiếu ${6-qualifiedContracts} HĐ đủ điều kiện`:''}`:qualifiedContracts<6?`Đã đủ IP 2 vé; còn thiếu ${6-qualifiedContracts} HĐ đủ điều kiện`:'Đang chờ xác nhận dữ liệu';cards+=`<article class="target-guidance-card ${successDone?'good':'warn'}"><h4>Thành công sớm – Phát triển bền</h4><p>${esc(successDetail)}</p><p>${esc(successNeed)} · Mốc 1 vé: 120 triệu; mốc 2 vé: 200 triệu</p></article>`;cards+=guidanceCard('Thưởng năng suất tháng',`IP tháng ${fmtDateMonth(month)}: ${guidanceMoney(currentMonthIp)} đ. Mốc xét thưởng: ${guidanceMoney(monthlyTarget)} đ.`,currentMonthIp,monthlyTarget,true,'Còn phụ thuộc điều kiện hoạt động tháng liền trước');cards+=guidanceCard('Thưởng quý',`FYP lũy kế năm đến ${fmtDateMonth(month)}: ${guidanceMoney(ytdFyp)} đ · IP quý ${q}: ${guidanceMoney(qIp)} đ. ${nextQuarter?`Bậc kế tiếp theo FYP năm: ${guidanceMoney(nextQuarter)} đ.`:'Đã đạt bậc FYP cao nhất.'}`,ytdFyp,nextQuarter||ytdFyp,true,'FYC quý vẫn tính từ IP quý · điều chỉnh dự báo 88%');const month13Done=qualifiedQuarters>=4,month13Detail=month13Done?`Đã có ${qualifiedQuarters}/4 quý đạt ngưỡng IP tối thiểu 24 triệu trong năm.`:`Đã có ${qualifiedQuarters}/${q} quý đạt ngưỡng IP tối thiểu 24 triệu đến kỳ này; cần đủ 4 quý trong năm để đạt mức cao nhất.${month13Gap?` Quý đang xét còn thiếu ${guidanceMoney(month13Gap)} đ để đạt ngưỡng.`:''}`;cards+=`<article class="target-guidance-card ${month13Done?'good':'warn'}"><h4>Thưởng tháng 13</h4><p>${esc(month13Detail)}</p><p>${month13Done?'<strong>Đã đạt điều kiện số quý</strong>':`Còn thiếu <strong class="gap">${Math.max(0,4-qualifiedQuarters)} quý</strong> đạt điều kiện`}</p></article>`;const suggested=[...new Set([monthlyTarget,stageIp<stageTarget?stageTarget-stageIp:monthlyTarget,stage===1&&stageIp<fastTarget?fastTarget-stageIp:monthlyTarget,first90&&totalIp<120000000?120000000-totalIp:monthlyTarget].filter(x=>x>0).map(x=>Math.ceil(x/1000000)*1000000))].sort((x,y)=>x-y);panel.hidden=false;panel.innerHTML=`<div class="target-guidance-head"><div><h3>Vì sao nên đăng ký mục tiêu này?</h3><p>Tiến độ được tính theo TVV, tháng hiệu lực đang chọn và dữ liệu KPI04 đã nạp. Các mốc chỉ là tư vấn kế hoạch, không thay thế quyết toán chính sách. Bậc thưởng quý dùng FYP lũy kế năm; FYC thưởng quý dùng IP quý.</p></div><span class="pill">${esc(status)}</span></div><div class="target-guidance-meta"><div><span>Ngày hiệu lực mã đại lý</span><strong>${esc(guidanceDate(a.startDate))}</strong></div><div><span>Tháng đang xét</span><strong>${esc(fmtDateMonth(month))}</strong></div><div><span>IP tháng đang xét</span><strong>${guidanceMoney(currentMonthIp)} đ</strong></div><div><span>IP lũy kế chặng</span><strong>${guidanceMoney(stageIp)} đ</strong></div></div><div class="target-guidance-grid">${cards}</div><div class="target-guidance-suggestions"><span>Mức mục tiêu gợi ý:</span>${suggested.map(v=>`<button type="button" data-guidance-target="${v}">${guidanceMoney(v)} đ</button>`).join('')}</div><p class="target-guidance-note">Chương trình Thành công sớm – Phát triển bền dùng IP (phí đầu tiên) và AFYP từ KPI04; một hợp đồng chỉ được tính khi AFYP ≥15 triệu và IP ≥7 triệu. Cửa sổ 90 ngày được tính chính xác từ ngày bắt đầu làm việc.</p>`}
 const managerIncome = (() => {
   const million = 1_000_000;
   const handbook = 'Công văn 3998 và 3999/BVNT-PTĐL ngày 25/12/2025';
@@ -4040,10 +4446,14 @@ function saveRegisteredTarget(){const key=document.querySelector('#targetEntity'
 const incomeInputs=['incomeTraining'];
 function incomeSettingKey(code,year){return `income_forecast_tvv_v1:${code}:${year}`}
 function readIncomeSettings(code,year){try{return JSON.parse(localStorage.getItem(incomeSettingKey(code,year))||'{}')||{}}catch(e){return {}}}
-function saveIncomeSettings(){const code=document.querySelector('#targetEntity')?.value?.startsWith('TVV||')?document.querySelector('#targetEntity').value.slice(5):'';if(!code)return;const year=(document.querySelector('#targetEffectiveMonth').value||'').slice(0,4),data={training:document.querySelector('#incomeTraining').value};try{localStorage.setItem(incomeSettingKey(code,year),JSON.stringify(data))}catch(e){}}
+function saveIncomeSettings(){const code=document.querySelector('#targetEntity')?.value?.startsWith('TVV||')?document.querySelector('#targetEntity').value.slice(5):'';if(!code)return;const year=(document.querySelector('#targetEffectiveMonth').value||'').slice(0,4),data={...(year==='2027' ? tvv2027Settings(code) : {}),training:document.querySelector('#incomeTraining').value};try{localStorage.setItem(incomeSettingKey(code,year),JSON.stringify(data))}catch(e){}}
 function incomeMonthStats(code,month,focus){const src=kpiMonthRevenueSource(month,focus),rows=src.rows.filter(r=>r.agent===code);return {available:src.available,ip:rows.reduce((t,x)=>t+(Number(x.ip)||0),0),fyp:rows.reduce((t,x)=>t+(Number(x.fyp)||0),0),afyp:rows.reduce((t,x)=>t+(Number(x.afyp)||0),0)}}
 function incomeTenureMonths(agent,month){if(!agent?.startDate)return 999;const [sy,sm]=agent.startDate.slice(0,7).split('-').map(Number),[ey,em]=month.split('-').map(Number);return (ey-sy)*12+(em-sm)+1}
 function incomeForecastAt(code,month,targetAfyp,settings){
+if (tvvPolicy2027(month)) {
+  const agent = ROSTER.find(person => person.code === code);
+  return agent ? tvv2027Forecast(agent,month,targetAfyp,{...tvv2027Settings(code),...settings}) : null;
+}
 const minimumQuarterFyp = 24000000;
 const [year,mm]=month.split('-').map(Number),focus=month,actual=incomeMonthStats(code,month,focus),previousMonth=monthKeyOffset(month,-1),previous=incomeMonthStats(code,previousMonth,focus),a=ROSTER.find(x=>x.code===code);if(!a)return null;const tenure=incomeTenureMonths(a,month),eligible=tenure>=1&&tenure<=12,training=settings.training||'unknown',currentFyc=actual.ip*.30,targetFyc=targetAfyp*.30,monthlyCondition=previous.ip>=3000000,rateFor=ip=>ip>=50000000?.18:ip>=24000000?.15:ip>=12000000?.10:0,qRateFor=fyp=>fyp>=500000000?.25:fyp>=350000000?.20:fyp>=250000000?.18:fyp>=150000000?.15:fyp>=90000000?.13:fyp>=60000000?.10:fyp>=minimumQuarterFyp?.08:0,currentMonthlyReward=monthlyCondition?currentFyc*rateFor(actual.ip):0,targetMonthlyReward=monthlyCondition?targetFyc*rateFor(targetAfyp):0;let currentNew=eligible&&actual.ip>=12000000?((tenure<=3||training==='yes')?1000000:500000):0,targetNew=eligible&&targetAfyp>=12000000?((tenure<=3||training==='yes')?1000000:500000):0;
 const stage=eligible?Math.min(4,Math.ceil(tenure/3)):0,stageStartDate=eligible?new Date(Number(a.startDate.slice(0,4)),Number(a.startDate.slice(5,7))-1+(stage-1)*3,1):null,stageStartKey=stageStartDate?`${stageStartDate.getFullYear()}-${String(stageStartDate.getMonth()+1).padStart(2,'0')}`:'';
@@ -4261,7 +4671,7 @@ function exportIncomeForecastPoster() {
   text('Thu nhập ước tính hiện tại', comparisonLeft, heroTop + 43, 'bold 21px Arial', muted, 'left', comparisonWidth);
   text(fmtIncome(r.currentTotal), comparisonLeft, heroTop + 83, 'bold 32px Arial', ink, 'left', comparisonWidth);
   text('Chênh lệch ước tính', comparisonLeft, heroTop + 129, 'bold 21px Arial', muted, 'left', comparisonWidth);
-  const delta = (r.delta > 0 ? '+' : '') + fmtIncome(r.delta);
+  const delta = r.policy2027 && r.delta == null ? 'Chưa đủ dữ liệu' : (r.delta > 0 ? '+' : '') + fmtIncome(r.delta);
   const deltaColor = r.delta > 0 ? '#166048' : r.delta < 0 ? '#914313' : ink;
   text(delta, comparisonLeft, heroTop + 169, 'bold 32px Arial', deltaColor, 'left', comparisonWidth);
 
@@ -4282,11 +4692,11 @@ function exportIncomeForecastPoster() {
     rect(margin, top, contentWidth, rowHeight, index % 2 ? '#f3f6f8' : '#fff');
     rect(margin, top + rowHeight - 1, contentWidth, 1, line);
     text(label, labelX, top + 42, '26px Arial', ink, 'left', 450);
-    text(fmtIncome(current), currentX, top + 42, '27px Arial', current ? ink : muted, 'right', 285);
-    text(fmtIncome(goal), goalX, top + 42, '27px Arial', goal ? ink : muted, 'right', 285);
+    text(r.policy2027 ? tvv2027Money(current) : fmtIncome(current), currentX, top + 42, '27px Arial', current ? ink : muted, 'right', 285);
+    text(r.policy2027 ? tvv2027Money(goal) : fmtIncome(goal), goalX, top + 42, '27px Arial', goal ? ink : muted, 'right', 285);
   });
   rect(margin, totalTop, contentWidth, 72, '#dce8f1');
-  text('Tổng thu nhập dự kiến', labelX, totalTop + 47, 'bold 27px Arial', navy, 'left', 450);
+  text(r.policy2027 && r.incomplete ? 'Tổng tạm tính các khoản đã có' : 'Tổng thu nhập dự kiến', labelX, totalTop + 47, 'bold 27px Arial', navy, 'left', 450);
   text(fmtIncome(r.currentTotal), currentX, totalTop + 47, 'bold 28px Arial', navy, 'right', 285);
   text(fmtIncome(r.targetTotal), goalX, totalTop + 47, 'bold 30px Arial', navy, 'right', 285);
 
@@ -4306,7 +4716,7 @@ function exportIncomeForecastPoster() {
   });
 
   rect(margin, height - 87, contentWidth, 1, line);
-  text('Thu nhập ước tính theo dữ liệu hiện có và điều kiện chính sách áp dụng.',
+  text(r.policy2027 ? 'Chính sách 2027 · Thực tế theo KPI04 · Tổng tạm cộng các khoản đủ dữ liệu.' : 'Thu nhập ước tính theo dữ liệu hiện có và điều kiện chính sách áp dụng.',
     margin, height - 50, '22px Arial', muted);
 
   const slug = String(r.agent.name || r.agent.code).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -4326,11 +4736,16 @@ function exportIncomeForecastPoster() {
   dialog.showModal();
 }
 
-function refreshIncomeForecast(){const panel=document.querySelector('#incomeForecastPanel');if(!panel)return;const entity=document.querySelector('#targetEntity')?.value||'',month=document.querySelector('#targetEffectiveMonth')?.value||'';const isTvv=ACTIVE_TARGET_LEVEL==='TVV'&&entity.startsWith('TVV||');panel.hidden=!isTvv;window.INCOME_FORECAST_RESULT=null;const posterButton=document.querySelector('#exportIncomeForecastPoster');posterButton.disabled=true;if(!isTvv)return;document.querySelector('#incomeForecastExportStatus').textContent='';const code=entity.slice(5),targetAfyp=targetTimelineAt(entity,month),a=ROSTER.find(x=>x.code===code),year=month.slice(0,4),subtitle=document.querySelector('#incomeForecastSubtitle');subtitle.textContent=`${a?.name||code} · ${code} · ${month?fmtDateMonth(month):'Chưa chọn tháng'}`;document.querySelector('#incomeGoalAfyp').textContent=targetAfyp?fmtIncome(targetAfyp):'Chưa đăng ký';document.querySelector('#incomeForecastMonth').textContent=month?fmtDateMonth(month):'—';const settings={...readIncomeSettings(code,year),pr15:'100',tltp:'88',paidFee:''};const trainingEl=document.querySelector('#incomeTraining');if(document.activeElement!==trainingEl)trainingEl.value=settings.training??'unknown';const warning=document.querySelector('#incomeForecastWarning');if(!targetAfyp){warning.hidden=false;warning.textContent='Chưa có mục tiêu AFYP đã đăng ký cho TVV trong tháng này. Hãy lưu mục tiêu ở form phía trên để xem dự báo theo mục tiêu.';['incomeCurrentTotal','incomeGoalTotal','incomeDeltaTotal','incomeForecastCurrentFoot','incomeForecastTargetFoot'].forEach(id=>document.querySelector('#'+id).textContent='—');document.querySelector('#incomeForecastRows').innerHTML='<tr><td colspan="3">Chưa có mục tiêu để tính kịch bản.</td></tr>';document.querySelector('#incomeForecastCumulative').innerHTML='';return}const result=incomeForecastAt(code,month,targetAfyp,settings);if(!result)return;window.INCOME_FORECAST_RESULT={...result,targetAfyp,agent:a,groupLeaderName:a?.groupLeaderName||'',banLeaderName:a?.banLeaderName||'',month,settings};posterButton.disabled=false;warning.hidden=false;warning.textContent=result.available?'Thu nhập hiện tại ước tính theo ngày phát hành trên KPI04, gồm các khoản thưởng lũy kế đủ điều kiện.':'Chưa có số liệu phát hành KPI04 của tháng này. Các khoản thưởng lũy kế tạm tính từ dữ liệu đã có.';document.querySelector('#incomeCurrentTotal').textContent=fmtIncome(result.currentTotal);document.querySelector('#incomeGoalTotal').textContent=fmtIncome(result.targetTotal);document.querySelector('#incomeDeltaTotal').textContent=fmtIncome(result.delta);document.querySelector('#incomeForecastCurrentFoot').textContent=fmtIncome(result.currentTotal);document.querySelector('#incomeForecastTargetFoot').textContent=fmtIncome(result.targetTotal);const rows=[['FYC cá nhân tạm tính',result.currentFyc,result.targetFyc],['Thưởng năng suất tháng',result.currentMonthlyReward,result.targetMonthlyReward],['Thưởng TVV mới / chặng',result.currentNew,result.targetNew],['Thưởng quý TVV đạt được',result.currentQuarterReward,result.targetQuarterReward],['Thưởng tháng 13 dự kiến',result.month13,result.targetMonth13]];document.querySelector('#incomeForecastRows').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${fmtIncome(r[1])}</td><td>${fmtIncome(r[2])}</td></tr>`).join('');const entries=[['AFYP thực tế tháng',fmtIncome(result.actual.afyp)],['AFYP kịch bản tháng (thay thế)',fmtIncome(targetAfyp)],['IP lũy kế năm · kịch bản',fmtIncome(result.scenarioYearIp)],['FYP lũy kế năm · kịch bản',fmtIncome(result.scenarioYearFyp)],['IP quý lũy kế · kịch bản',fmtIncome(result.scenarioQIp)],['FYP quý lũy kế · kịch bản',fmtIncome(result.scenarioQFyp)],
+function refreshIncomeForecast(){const panel=document.querySelector('#incomeForecastPanel');if(!panel)return;const entity=document.querySelector('#targetEntity')?.value||'',month=document.querySelector('#targetEffectiveMonth')?.value||'';const isTvv=ACTIVE_TARGET_LEVEL==='TVV'&&entity.startsWith('TVV||');panel.hidden=!isTvv;window.INCOME_FORECAST_RESULT=null;const posterButton=document.querySelector('#exportIncomeForecastPoster');posterButton.disabled=true;if(!isTvv)return;document.querySelector('#incomeForecastExportStatus').textContent='';const code=entity.slice(5),targetAfyp=targetTimelineAt(entity,month),a=ROSTER.find(x=>x.code===code),year=month.slice(0,4),subtitle=document.querySelector('#incomeForecastSubtitle');subtitle.textContent=`${a?.name||code} · ${code} · ${month?fmtDateMonth(month):'Chưa chọn tháng'}`;document.querySelector('#incomeGoalAfyp').textContent=targetAfyp?fmtIncome(targetAfyp):'Chưa đăng ký';document.querySelector('#incomeForecastMonth').textContent=month?fmtDateMonth(month):'—';const is2027=tvvPolicy2027(month);const settings=is2027 ? tvv2027Settings(code) : {...readIncomeSettings(code,year),pr15:'100',tltp:'88',paidFee:''};
+const basisButton=document.querySelector('#forecastTvv2027Basis');
+basisButton.hidden=!is2027;
+basisButton.onclick=is2027 && a ? () => tvv2027ShowBasis(a, () => {renderRewards();refreshIncomeForecast();}) : null;
+const display=is2027 ? tvv2027Money : fmtIncome;
+const trainingEl=document.querySelector('#incomeTraining');if(document.activeElement!==trainingEl)trainingEl.value=settings.training??'unknown';const warning=document.querySelector('#incomeForecastWarning');if(!targetAfyp){warning.hidden=false;warning.textContent='Chưa có mục tiêu AFYP đã đăng ký cho TVV trong tháng này. Hãy lưu mục tiêu ở form phía trên để xem dự báo theo mục tiêu.';['incomeCurrentTotal','incomeGoalTotal','incomeDeltaTotal','incomeForecastCurrentFoot','incomeForecastTargetFoot'].forEach(id=>document.querySelector('#'+id).textContent='—');document.querySelector('#incomeForecastRows').innerHTML='<tr><td colspan="3">Chưa có mục tiêu để tính kịch bản.</td></tr>';document.querySelector('#incomeForecastCumulative').innerHTML='';return}const result=incomeForecastAt(code,month,targetAfyp,settings);if(!result)return;window.INCOME_FORECAST_RESULT={...result,targetAfyp,agent:a,groupLeaderName:a?.groupLeaderName||'',banLeaderName:a?.banLeaderName||'',month,settings};posterButton.disabled=false;warning.hidden=false;warning.textContent=is2027 ? ('Chính sách 2027 · Thực tế lấy KPI04 theo ngày phát hành. Kịch bản giả định IP = FYP = AFYP mục tiêu, FYC = 30% mục tiêu và có HĐ phát hành khi mục tiêu dương.' + (result.incomplete ? ' Tổng tạm cộng các khoản đủ dữ liệu.' : '')) : result.available?'Thu nhập hiện tại ước tính theo ngày phát hành trên KPI04, gồm các khoản thưởng lũy kế đủ điều kiện.':'Chưa có số liệu phát hành KPI04 của tháng này. Các khoản thưởng lũy kế tạm tính từ dữ liệu đã có.';document.querySelector('#incomeCurrentTotal').textContent=fmtIncome(result.currentTotal);document.querySelector('#incomeGoalTotal').textContent=fmtIncome(result.targetTotal);document.querySelector('#incomeDeltaTotal').textContent=display(result.delta);document.querySelector('#incomeForecastCurrentFoot').textContent=fmtIncome(result.currentTotal);document.querySelector('#incomeForecastTargetFoot').textContent=fmtIncome(result.targetTotal);const rows=[['FYC cá nhân tạm tính',result.currentFyc,result.targetFyc],['Thưởng năng suất tháng',result.currentMonthlyReward,result.targetMonthlyReward],['Thưởng TVV mới / chặng',result.currentNew,result.targetNew],['Thưởng quý TVV đạt được',result.currentQuarterReward,result.targetQuarterReward],['Thưởng tháng 13 dự kiến',result.month13,result.targetMonth13]];document.querySelector('#incomeForecastRows').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${display(r[1])}</td><td>${display(r[2])}</td></tr>`).join('');const entries=[['AFYP thực tế tháng',fmtIncome(result.actual.afyp)],['AFYP kịch bản tháng (thay thế)',fmtIncome(targetAfyp)],['IP lũy kế năm · kịch bản',fmtIncome(result.scenarioYearIp)],['FYP lũy kế năm · kịch bản',fmtIncome(result.scenarioYearFyp)],['IP quý lũy kế · kịch bản',fmtIncome(result.scenarioQIp)],['FYP quý lũy kế · kịch bản',fmtIncome(result.scenarioQFyp)],
   ...(result.quarterProration ? [
     ['Quý lẻ · số ngày quy đổi', `${result.quarterProration.calendarDays}/${result.quarterProration.workingDays} ngày`],
     ['FYP quý lẻ xét thưởng · hiện tại / mục tiêu', `${fmtIncome(result.quarterProration.currentRewardFyp)} / ${fmtIncome(result.quarterProration.targetRewardFyp)}`]
-  ] : []),['IP tháng trước',fmtIncome(result.prevMonthIp)],['Tỷ lệ thưởng năng suất · hiện tại / mục tiêu',`${result.rateCurrent*100}% / ${result.rateTarget*100}%`],[result.quarterProration ? 'Tỷ lệ thưởng theo FYP quý lẻ' : 'Tỷ lệ thưởng theo FYP lũy kế năm',`${result.qRate*100}%`],['Hệ số điều chỉnh thưởng quý',`${result.adj*100}%`],['Thâm niên / chặng',result.eligible?`${result.tenure} tháng · Chặng ${result.stage}`:'TVV hiện hữu hoặc chưa xác định']];document.querySelector('#incomeForecastCumulative').innerHTML=entries.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}
+  ] : []),['IP tháng trước',fmtIncome(result.prevMonthIp)],['Tỷ lệ thưởng năng suất · hiện tại / mục tiêu',`${result.rateCurrent*100}% / ${result.rateTarget*100}%`],[result.quarterProration ? 'Tỷ lệ thưởng theo FYP quý lẻ' : is2027 ? 'Tỷ lệ thưởng theo FYP quý' : 'Tỷ lệ thưởng theo FYP lũy kế năm',`${result.qRate*100}%`],['Hệ số điều chỉnh thưởng quý',is2027 ? formatPercent(result.adj) : `${result.adj*100}%`],['Thâm niên / chặng',result.eligible?`${result.tenure} tháng · Chặng ${result.stage}`:'TVV hiện hữu hoặc chưa xác định']];document.querySelector('#incomeForecastCumulative').innerHTML=entries.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}
 
 function initTargetRegistration(){document.querySelectorAll('.target-level-tab').forEach(btn=>btn.addEventListener('click',()=>{ACTIVE_TARGET_LEVEL=btn.dataset.level;document.querySelectorAll('.target-level-tab').forEach(x=>{const active=x===btn;x.classList.toggle('active',active);x.setAttribute('aria-selected',String(active))});refreshTargetRegistration()}));for(const id of ['targetAdFilter','targetBanFilter','targetGroupFilter'])document.querySelector('#'+id).addEventListener('change',()=>refreshTargetRegistration());document.querySelector('#targetEntity').addEventListener('change',refreshTargetValue);document.querySelector('#targetGuidance').addEventListener('click',e=>{const btn=e.target.closest('[data-guidance-target]');if(!btn)return;const input=document.querySelector('#targetAmount');input.value=(Number(btn.dataset.guidanceTarget)/1000000).toFixed(1).replace(/\.0$/,'');input.focus();document.querySelector('#targetSaveStatus').textContent='Đã chọn mức gợi ý; hãy kiểm tra và bấm Lưu mục tiêu.'});document.querySelector('#targetDirectorySearch').addEventListener('input',()=>renderTargetDirectory());document.querySelector('#targetDirectoryBody').addEventListener('click',e=>{const btn=e.target.closest('[data-target-key]');if(!btn)return;const sel=document.querySelector('#targetEntity');sel.value=btn.dataset.targetKey;refreshTargetValue()});document.querySelector('#targetEffectiveMonth').addEventListener('change',refreshTargetValue);document.querySelector('#saveRegisteredTarget').addEventListener('click',saveRegisteredTarget);for(const id of incomeInputs)document.querySelector('#'+id).addEventListener('input',()=>{saveIncomeSettings();refreshIncomeForecast()});document.querySelector('#incomeTraining').addEventListener('change',()=>{saveIncomeSettings();refreshIncomeForecast()});document.querySelector('#exportIncomeForecastPoster').addEventListener('click',exportIncomeForecastPoster);
   const poster = document.querySelector('#tvvPosterDialog');
